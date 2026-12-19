@@ -39,7 +39,7 @@ export async function analyse(file,progress){
     const ready=wait(video,'loadeddata');video.src=url;await ready
     const duration=video.duration
     if(!Number.isFinite(duration)||duration<.1||duration>600)throw Error('仅支持 0.1–600 秒且可定位的片段')
-    let prev,start=0,flow=[],list=[]
+    let prev,start=0,flow=[],list=[],thumbnail
     function finish(end){
       const hits=flow.filter(d=>d.active), moving=hits.length>0
       const camera=flow.some(d=>d.dx||d.dy)
@@ -53,7 +53,7 @@ export async function analyse(file,progress){
         analysis.push({frame:(m.sec-start)/(end-start),cam,x:cam+(x-.5)*5,z:(y-(hits[0]?.y??.5))*3,depth})
       }
       const sec=+(end-start).toFixed(3)
-      list.push({line:`${sec}|${ratio>.72?'MS':'WS'}|${camera?'truck':'static'}|A|静立`,data:{analysis,moving,source:[start,end],note:`${file.name} · ${start.toFixed(2)}–${end.toFixed(2)}s · ${flow.length+1} 帧 · ${moving?'前景估计 '+hits.length+' 帧':'无可靠主体，站位待核'} · 背景横移 ${cam.toFixed(2)}m（估）`}})
+      list.push({thumbnail,line:`${sec}|${ratio>.72?'MS':'WS'}|${camera?'truck':'static'}|A|静立`,data:{width:video.videoWidth,height:video.videoHeight,analysis,moving,source:[start,end],note:`${file.name} · ${start.toFixed(2)}–${end.toFixed(2)}s · ${flow.length+1} 帧 · ${moving?'前景估计 '+hits.length+' 帧':'无可靠主体，站位待核'} · 背景横移 ${cam.toFixed(2)}m（估）`}})
       start=end;flow=[]
     }
     for(let i=0;i/5<duration-.01;i++){
@@ -63,6 +63,7 @@ export async function analyse(file,progress){
       const data=ctx.getImageData(0,0,w,h).data,lum=new Uint8Array(w*h)
       for(let k=0;k<lum.length;k++)lum[k]=(data[k*4]*3+data[k*4+1]*6+data[k*4+2])/10
       if(prev){const m=compare(prev,lum);if(m.cut&&sec-start>=.39&&duration-sec>=.1)finish(sec);else flow.push({...m,sec})}
+      if(sec===start)thumbnail=c.toDataURL('image/jpeg',.9)
       prev=lum
       progress(i+1)
     }
