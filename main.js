@@ -97,7 +97,7 @@ const actors = Array.from({length:6},(_,i)=>{
 })
 let preset, shots, total, t=0, playing=false, overhead=false, last, current=-1
 const params = {}
-for(const [id,label,min,max,step,value,unit] of [['count','演员人数',1,6,1,2,'人'],['lens','镜头焦距',22,75,1,35,'mm'],['spacing','演员间距',.9,2,.1,1.6,'m'],['speed','播放速度',.25,2,.25,1,'×']]){
+for(const [id,label,min,max,step,value,unit] of [['count','演员人数',1,6,1,2,'人'],['lens','镜头焦距',22,75,1,35,'mm'],['spacing','演员间距',.9,2,.1,1.6,'m'],['offset','机位横偏',-2,2,.1,0,'m'],['stride','走位幅度',0,1.4,.1,1,'×'],['speed','播放速度',.25,2,.25,1,'×']]){
   const el=document.createElement('label'), input=document.createElement('input'), out=document.createElement('output')
   Object.assign(input,{type:'range',id,min,max,step,defaultValue:String(value),value})
   el.append(label,input,out)
@@ -122,7 +122,73 @@ function compile(text){
   if(!rows.length || rows.length>200) throw Error('请填写 1–200 行')
   return rows
 }
+const clip=$('clip'), mark=$('mark'), script=$('script')
+let entry=null, sourceURL, markedPreset, markedText
+function stage(id){
+  pause()
+  clip.pause()
+  $('reference').hidden=id!=='sourceTab'
+  for(const button of document.querySelectorAll('.flow button')) button.setAttribute('aria-pressed',button.id===id)
+  if(id==='preview'){
+    try{compile(script.value)}catch(err){stage('editTab');$('status').textContent=err.message;return}
+    apply()
+    view(false)
+    $('play').click()
+  }
+  const target=id==='preview'?canvas:id==='sourceTab'?$('reference'):$('controls')
+  target.scrollIntoView({block:'nearest'})
+}
+for(const button of document.querySelectorAll('.flow button')) button.onclick=()=>stage(button.id)
+$('file').onchange=e=>{
+  const file=e.target.files[0]
+  if(!file)return
+  if(sourceURL)URL.revokeObjectURL(sourceURL)
+  entry=null
+  markedPreset=null
+  sourceURL=URL.createObjectURL(file)
+  clip.src=sourceURL
+  mark.textContent='正在读取本地视频…'
+}
+clip.onerror=()=>{mark.textContent='无法解码，请换用浏览器支持的 MP4 或 WebM。'}
+clip.onloadedmetadata=()=>{mark.textContent=`片长 ${clip.duration.toFixed(2)} 秒。定位后标入点，首镜替换当前镜头表，后续追加。`}
+$('start').onclick=()=>{
+  if(!clip.readyState)return mark.textContent='请先选择可播放的视频。'
+  clip.pause()
+  entry=clip.currentTime
+  mark.textContent=`入点 ${entry.toFixed(2)} 秒，向后定位再写入。`
+}
+$('end').onclick=()=>{
+  clip.pause()
+  if(entry===null)return mark.textContent='请先标入点。'
+  const duration=+(clip.currentTime-entry).toFixed(2)
+  if(!(duration>=.1 && duration<=600))return mark.textContent='出点须在入点后 0.1–600 秒。'
+  const append=markedPreset===preset && script.value.trim() && (markedText===script.value || script.value!==presets[preset][3])
+  const text=(append?script.value.trim()+'\n':'')+`${duration}|WS|push|all|前行`
+  try{compile(text)}catch(err){mark.textContent=err.message;return}
+  script.value=markedText=text
+  markedPreset=preset
+  apply()
+  mark.textContent=`${entry.toFixed(2)} → ${clip.currentTime.toFixed(2)} 秒已写入。可继续选出点，或在工程里修改默认推近与前行。`
+  entry=clip.currentTime
+}
 function sample(s,u){
+  const frame=pose(s,u)
+  const origin=pose(s,0)
+  for(const [i,actor] of frame.cast.entries()){
+    for(const key of ['x','z']) actor[key]=T.MathUtils.lerp(origin.cast[i][key],actor[key],params.stride)
+    actor.step*=params.stride
+  }
+  if(s.move!=='static'){
+    for(const axis of [0,2]){
+      const shift=(frame.target[axis]-origin.target[axis])*(params.stride-1)
+      frame.target[axis]+=shift
+      frame.eye[axis]+=shift
+    }
+  }
+  frame.eye[0]+=params.offset
+  return frame
+}
+function pose(s,u){
   const n=params.count, gap=params.spacing, v=u*u*(3-2*u)
   const ids=Array.from({length:n},(_,i)=>i)
   const selected=ids.filter(i=>s.subject==='all'||s.subject.includes('ABCDEF'[i]))
