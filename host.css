@@ -304,3 +304,6 @@ table.dd-ab-diff tr.diff td{color:var(--color-warn,#e0a93e)}
   main:not([data-mobile-panel="dock"]) .dd-timeline-dock{display:none}
   .dd-template-rail,.dd-inspector,.dd-timeline-dock{order:3}
 }
+
+/* Phase D: 案例墙视图复用dd-wall栅格，卡片自适应 */
+nav.dd-wall .dd-template-card{min-height:unset}

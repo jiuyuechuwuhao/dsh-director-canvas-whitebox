@@ -532,9 +532,41 @@ function guide(){
   const {x,y,w,h}=computeSafeArea(c.width,c.height,$('guideMode').value)
   ctx.strokeStyle='#ffffffaa';ctx.strokeRect(x,y,w,h)
   for(const l of computeRuleOfThirds(x,y,w,h).lines){ctx.beginPath();ctx.moveTo(l.x1,l.y1);ctx.lineTo(l.x2,l.y2);ctx.stroke()}
+  drawBoxSelect()
 }
 $('guideMode').onchange=guide
 $('gridToggle').onclick=()=>{gridOn=!gridOn;$('gridToggle').setAttribute('aria-pressed',String(gridOn));guide()}
+let boxSelectOn=false,boxSelectRect=null,boxSelectDragStart=null
+$('boxSelectToggle').onclick=()=>{boxSelectOn=!boxSelectOn;$('boxSelectToggle').setAttribute('aria-pressed',String(boxSelectOn));if(!boxSelectOn){boxSelectRect=null;$('boxSelectResult').textContent='';guide()}}
+function drawBoxSelect(){
+  if(!boxSelectRect)return
+  const c=$('guide'),ctx=c.getContext('2d'),{x0,y0,x1,y1}=boxSelectRect
+  ctx.save();ctx.strokeStyle='#ffd166';ctx.lineWidth=2;ctx.setLineDash([6,4])
+  ctx.strokeRect(x0*c.width,y0*c.height,(x1-x0)*c.width,(y1-y0)*c.height)
+  ctx.restore()
+}
+function boxSelectPrompt(rect){
+  const s=shots[current],d=extras[current],{x0,y0,x1,y1}=rect
+  const cx=((x0+x1)/2*100).toFixed(0),cy=((y0+y1)/2*100).toFixed(0),w=(Math.abs(x1-x0)*100).toFixed(0),h=(Math.abs(y1-y0)*100).toFixed(0)
+  return `局部框选·镜 ${current+1}｜区域中心(${cx}%,${cy}%)·宽${w}%高${h}%｜${sizes[s.size][0]}·${moves[s.move]}｜${d.motion||moves[s.move]}；本区域仅作局部重绘提示词，需配合AIGC视频模型生成，本站不直接输出像素`
+}
+$('guide').addEventListener('pointerdown',e=>{
+  if(!boxSelectOn)return
+  const r=$('guide').getBoundingClientRect()
+  boxSelectDragStart={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}
+})
+$('guide').addEventListener('pointermove',e=>{
+  if(!boxSelectOn||!boxSelectDragStart)return
+  const r=$('guide').getBoundingClientRect()
+  const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height
+  boxSelectRect={x0:Math.min(boxSelectDragStart.x,x),y0:Math.min(boxSelectDragStart.y,y),x1:Math.max(boxSelectDragStart.x,x),y1:Math.max(boxSelectDragStart.y,y)}
+  guide()
+})
+$('guide').addEventListener('pointerup',()=>{
+  if(!boxSelectOn||!boxSelectDragStart)return
+  boxSelectDragStart=null
+  if(boxSelectRect&&shots){$('boxSelectResult').textContent=boxSelectPrompt(boxSelectRect)}
+})
 function objects(){
   const o=$('object');o.replaceChildren()
   const plates=typeof castNames==='function'?castNames():[]
@@ -1072,6 +1104,7 @@ async function verifyStatus(){
   }
 }
 verifyStatus()
+$('wallToggle').onclick=()=>{const on=document.querySelector('nav').classList.toggle('dd-wall');$('wallToggle').setAttribute('aria-pressed',String(on))}
 document.querySelectorAll('.dd-mobile-tabs button').forEach(btn=>{
   btn.onclick=()=>{
     document.querySelector('main').dataset.mobilePanel=btn.dataset.panel
@@ -1079,6 +1112,12 @@ document.querySelectorAll('.dd-mobile-tabs button').forEach(btn=>{
   }
 })
 document.querySelector('main').dataset.mobilePanel='rail'
+document.querySelectorAll('.rail-btn').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelector('main').dataset.view=btn.dataset.view
+    document.querySelectorAll('.rail-btn').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)))
+  }
+})
 $('rough').onclick=()=>{
  const rows=cuts().map((c,i)=>({...shots[i],duration:c.ceilSeconds}))
  if(rows.every((r,i)=>r.duration===shots[i].duration))return toast('每镜已是整秒，无需粗剪')
