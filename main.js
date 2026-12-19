@@ -160,7 +160,7 @@ const motionLib=cameraShotPresetLibrary({mmToFov:mm=>360/Math.PI*Math.atan(10/mm
 $('motion').add(new Option('使用镜头原轨迹',''))
 for(const [code,label] of [['CAM','CAM · 运镜（相机在动）'],['ANG','ANG · 机位研究（锁定 · 不宜单独送生成）'],['ACT','ACT · 动作型运镜']]){const group=document.createElement('optgroup');group.label=label;for(const m of motionLib.all.filter(m=>familyOf(m)===code))group.append(new Option(m.label,m.id));$('motion').append(group)}
 let extras=[], anchors=[], pending=null, recording=false
-let preset, shots, total, t=0, playing=false, overhead=false, last, current=-1, drawn=false, meterTail=''
+let preset, shots, total, t=0, playing=false, overhead=false, last, current=-1, drawn=false, meterTail='', gridOn=false
 const params = {}
 for(const [id,label,min,max,step,value,unit] of [['count','演员人数',1,6,1,2,'人'],['lens','镜头焦距',22,75,1,35,'mm'],['spacing','演员间距',.9,2,.1,1.6,'m'],['offset','机位横偏',-2,2,.1,0,'m'],['stride','走位幅度',0,1.4,.1,1,'×'],['speed','播放速度',.25,2,.25,1,'×']]){
   const el=document.createElement('label'), input=document.createElement('input'), out=document.createElement('output')
@@ -398,6 +398,8 @@ function render(force=false){
   }
   $('seek').value=t
   $('timeText').textContent=fmt(t)+' / '+fmt(total)
+  $('camPos').textContent=eye.map(v=>v.toFixed(2)).join(', ')
+  $('camAim').textContent=target.map(v=>v.toFixed(2)).join(', ')
   const id=$('object').value
   if(overhead)gizmo.updateTarget(id==='cam'?marker:id.startsWith('p')?props[+id.slice(1)]?.g:actors[+id]?.g)
   else gizmo.hide()
@@ -519,12 +521,20 @@ function resize(){
 
 function guide(){
   const c=$('guide'),ctx=c.getContext('2d');c.width=canvas.clientWidth;c.height=canvas.clientHeight
+  if(gridOn){
+    ctx.save();ctx.strokeStyle='#ffffff55';ctx.lineWidth=1
+    for(const f of [1/3,2/3]){ctx.beginPath();ctx.moveTo(c.width*f,0);ctx.lineTo(c.width*f,c.height);ctx.stroke();ctx.beginPath();ctx.moveTo(0,c.height*f);ctx.lineTo(c.width,c.height*f);ctx.stroke()}
+    const cx=c.width/2,cy=c.height/2,r=12
+    ctx.beginPath();ctx.moveTo(cx-r,cy);ctx.lineTo(cx+r,cy);ctx.moveTo(cx,cy-r);ctx.lineTo(cx,cy+r);ctx.stroke()
+    ctx.restore()
+  }
   if(!$('guideMode').selectedIndex)return
   const {x,y,w,h}=computeSafeArea(c.width,c.height,$('guideMode').value)
   ctx.strokeStyle='#ffffffaa';ctx.strokeRect(x,y,w,h)
   for(const l of computeRuleOfThirds(x,y,w,h).lines){ctx.beginPath();ctx.moveTo(l.x1,l.y1);ctx.lineTo(l.x2,l.y2);ctx.stroke()}
 }
 $('guideMode').onchange=guide
+$('gridToggle').onclick=()=>{gridOn=!gridOn;$('gridToggle').setAttribute('aria-pressed',String(gridOn));guide()}
 function objects(){
   const o=$('object');o.replaceChildren()
   for(let i=0;i<params.count;i++)o.add(new Option('演员 '+ 'ABCDEF'[i],i))
@@ -963,7 +973,7 @@ $('ratio').onchange=aspect
 $('angle').onchange=()=>{extras[current].angle=$('angle').value;invalidate();render(true)}
 $('glass').onchange=()=>{if($('glass').value){$('lens').value=$('glass').value;$('lens').dispatchEvent(new Event('input'));$('glass').value=''}}
 $('performance').onchange=()=>{extras[current].performance=$('performance').value;invalidate();render(true);if(actors!==premium)$('msg').textContent='跑、打、坐仅高级白模支持'}
-$('pin').onclick=()=>{const d=structuredClone(extras[current]),lens=+$('lens').value;const b=button(`${$('angle').value} ${lens}mm`,()=>{if(locks.has('cam'))return;Object.assign(extras[current],{angle:d.angle,lens,motion:d.motion,template:d.template});invalidate();render(true)});$('pins').append(b)}
+$('pin').onclick=()=>{const d=structuredClone(extras[current]),lens=+$('lens').value,label=`${$('angle').value} ${lens}mm`,restoreCam=()=>{if(locks.has('cam'))return;Object.assign(extras[current],{angle:d.angle,lens,motion:d.motion,template:d.template});invalidate();render(true)};$('pins').append(button(label,restoreCam));const row=button(`${label} · ${$('ratio').value}`,restoreCam);row.title='点击恢复此机位';$('camList').append(row)}
 function updateLock(){const on=locks.has($('object').value);$('lock').textContent=on?'解锁对象':'锁定对象';$('lock').setAttribute('aria-pressed',on)}
 $('lock').onclick=()=>{const id=$('object').value;if(locks.has(id))locks.delete(id);else locks.add(id);updateLock();$('msg').textContent='锁定保护点选位移、移除及镜头参数；切换工程将载入对应锁'}
 for(const id of ['stage','remove','clear','less','count','lens','angle','motion','glass','offset']){
@@ -1028,6 +1038,24 @@ function buildWall(){
  }
 }
 $('screen').onclick=()=>{const on=document.body.classList.toggle('screening');$('screen').setAttribute('aria-pressed',on);if(shots)resize()}
+$('dockToggle').onclick=()=>{const open=$('dockToggle').getAttribute('aria-expanded')!=='false';$('dockToggle').setAttribute('aria-expanded',String(!open));$('dockBody').style.display=open?'none':'';$('dockToggle').textContent=open?'展开拆镜表':'收起拆镜表'}
+async function verifyStatus(){
+  const chip=$('verifyChip')
+  try{
+    const r=await fetch('./verification.json',{cache:'no-store'})
+    if(!r.ok)throw Error('HTTP '+r.status)
+    const j=await r.json()
+    const ok=j.status==='pass'||j.pass===true
+    chip.dataset.state=ok?'pass':'fail'
+    chip.textContent=(ok?'回归通过':'回归未通过')+(j.at?'·'+j.at:'')
+    chip.title='verification.json：'+JSON.stringify(j).slice(0,200)
+  }catch(e){
+    chip.dataset.state='unknown'
+    chip.textContent='未检测到回归结果'
+    chip.title='读取 verification.json 失败（'+e.message+'）。本站尚未接入自动回归脚本，该文件不存在属预期行为。'
+  }
+}
+verifyStatus()
 $('rough').onclick=()=>{
  const rows=cuts().map((c,i)=>({...shots[i],duration:c.ceilSeconds}))
  if(rows.every((r,i)=>r.duration===shots[i].duration))return toast('每镜已是整秒，无需粗剪')
