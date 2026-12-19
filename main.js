@@ -1,3 +1,4 @@
+import {references} from './references.js'
 import {GLTFLoader} from './vendor/loaders/GLTFLoader.js'
 import {clone} from './vendor/utils/SkeletonUtils.js'
 import {cameraShotPresetLibrary,buildShotPresetKeyframes,sampleSparseKeyframes} from './desk.js'
@@ -362,6 +363,7 @@ function render(force=false){
   if(overhead)gizmo.updateTarget(id==='cam'?marker:id.startsWith('p')?props[+id.slice(1)]?.g:actors[+id]?.g)
   else gizmo.hide()
   skin()
+  refs.draw(t,actors,params.count,rig.value,overhead)
   renderer.render(scene,overhead?plan:camera)
   $('smpte').textContent=fmt(t)+':'+String(Math.floor(t%1*24)).padStart(2,'0')+' / 24 fps'
   if(force){drawTracks();cutList()}
@@ -579,7 +581,7 @@ function restore(j){
  for(const d of data){if(!d||typeof d!=='object')throw Error();for(const track of [d.motion,d.analysis,...Object.values(d.keys||{})])if(track!==undefined&&(!Array.isArray(track)||!track.length||!track.every(k=>valid(k)&&Number.isFinite(k.frame))))throw Error()}
  load(idx);chooseRig(j.master?.style||(j.master?.mode==='立方体'?'立方体':'原素体'));$('mode').value=j.master?.mode==='立方体'?'红白素体':j.master?.mode||'素体';swapped=!!j.master?.swapped;for(const k of Object.keys(params)){$(k).value=j.params[k];$(k).oninput()}
  anchors=j.anchors||[];for(const prop of j.props||[])addProp(prop.name,prop.x,prop.z)
- arrange(rows,data);jump(Math.min(total,Math.max(0,+j.t||0)));$('notice').textContent='工程已载入'
+ arrange(rows,data);jump(Math.min(total,Math.max(0,+j.t||0)));refs.clearAll(j.referenceSlots);render(true);$('notice').textContent='工程已载入'+(j.referenceSlots?.length?' · 本地演员须重选 GLB':'')
 }
 $('record').onclick=async()=>{
  if(recording||!window.MediaRecorder||!canvas.captureStream)return $('notice').textContent='浏览器不支持录制'
@@ -639,7 +641,7 @@ function pack(one=false){
  director.figures=Array.from({length:params.count},(_,i)=>({id:'actor-'+i,asset:rig.value==='高级白模'?'stage-ual.glb':rig.value==='原素体'?'actor.glb':'cube',variant:i%2?'slim':'broad'}));director.cameras=[{id:'cam',lens:params.lens}]
  director.props=props.map(({name,g},i)=>({id:'prop-'+i,name,x:g.position.x,z:g.position.z}))
  const output=rows.map((r,i)=>{const start=one?0:r.start;const samples=trajectory(r).map(k=>({...k,time:k.time-r.start+start}));director.timeline.tracks.push({id:'shot-'+i,startFrame:Math.round(start*24),endFrame:Math.round((start+r.duration)*24),kind:r.move});return {...r,index:i,start,trajectory:samples}})
- return structuredClone({version:3,master:{mode:$('mode').value,swapped,style:rig.value},director,anchors,props:director.props,extras:meta,preset:presets[preset][0],params,total:duration,t:one?0:t,shots:output})
+ return structuredClone({version:3,referenceSlots:refs.slots(),master:{mode:$('mode').value,swapped,style:rig.value},director,anchors,props:director.props,extras:meta,preset:presets[preset][0],params,total:duration,t:one?0:t,shots:output})
 }
 function savePack(j){download(new Blob([JSON.stringify(j)],{type:'application/json'}),'json')}
 $('single').onclick=()=>savePack(pack(true))
@@ -813,4 +815,5 @@ if(new URLSearchParams(location.search).has('inspectRig'))window.rigReadout=()=>
  const box=new T.Box3().setFromObject(g,true)
  return {bone:bone?.name,q:bone?.quaternion.toArray(),floor:box.min.y,height:box.max.y,x:g.position.x,z:g.position.z,eye:camera.position.toArray(),lens:camera.getFocalLength(),clip:actions.find(a=>a.getEffectiveWeight()>0)?.getClip().name}
 })
+const refs=references({T,GLTFLoader,scene,white,red,render,view,pause,download,canvas,rig,chooseRig,invalidate})
 resize();view(false);load(0);new ResizeObserver(resize).observe(canvas)
