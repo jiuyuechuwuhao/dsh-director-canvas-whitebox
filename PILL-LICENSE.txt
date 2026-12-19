@@ -1,0 +1,42 @@
+运镜分类骨架与胶囊替身法 · 借鉴说明与许可
+================================================
+来源仓库：https://github.com/sirioberati/ai-filmmaking-camera-control-seedance-2-5
+核对提交：602aa2348b0ae67589ce533fff571adced724811（2026-12-19 取证，GitHub 许可标识 MIT）
+许可证：MIT License，Copyright (c) 2026 Sirio Berati（原文附于文末）
+
+本站借鉴了什么（思想与方法，不含代码）：
+1. 八族分类骨架：CAM 运镜 / ANG 机位与镜头 / OBJ 物件运镜 / ACT 动作 / ONE 一镜到底 / SC 场景 / FAM 名场面 / PRD 产品展示。
+   本站单镜运镜库按 CAM / ANG / ACT 三族归族；SC 场景族对应本站「范式」多镜模板；
+   OBJ / ONE / FAM / PRD 四族本站暂无对应模板，未移植。
+2. 运镜纪律规则：每镜相机须在动；每个镜头与每个运镜效果持续 2 秒以上；锁定机位只作机位研究，不单独送生成。
+3. 胶囊替身法：人用等高条纹胶囊替身（无四肢），眼位白点示朝向，一人一对固定配色以便提示词命名；
+   布景为无彩灰模；提示词逐一命名替身并声明成片不得出现胶囊；先核草稿再定稿。
+
+本站没有拿什么：
+- 未移植其 137 个运镜模板的任何代码。本站运镜库 37 条由本站 desk.js 引擎的运动类型参数化生成
+  （原有 22 条，本轮自写 15 条）。
+- 未使用其 Remotion 渲染栈（其许可并非无条件免费，不可带入）。
+- 未复制其提示词文案；本站提示词为本站自写。
+
+上游 MIT License 原文：
+MIT License
+
+Copyright (c) 2026 Sirio Berati
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

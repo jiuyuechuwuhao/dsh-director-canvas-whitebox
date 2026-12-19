@@ -87,8 +87,8 @@ export function references({T,GLTFLoader,scene,white,red,render,view,pause,downl
  $('sync').onclick=()=>{current().phase=null;refresh()}
  $('plate').onclick=()=>{pause();if(rig.value==='立方体')chooseRig('高级白模');view(false);canvas.toBlob(b=>{if(b)download(b,'png')})}
  if(new URLSearchParams(location.search).has('inspectRig'))window.referencePose=()=>current()?.links.map(l=>l.mesh.position.toArray())
- return {slots:()=>[...new Set([...missing,...map.keys()])],clearAll(ids){generation++;for(const i of map.keys())remove(i);missing=Array.isArray(ids)?ids.filter(Number.isInteger):[];$('avatar').value='';sync()},draw(t,actors,n,style){
+ return {shown:()=>[...map.values()].filter(a=>a.root.visible).length,slots:()=>[...new Set([...missing,...map.keys()])],clearAll(ids){generation++;for(const i of map.keys())remove(i);missing=Array.isArray(ids)?ids.filter(Number.isInteger):[];$('avatar').value='';sync()},draw(t,actors,n,style,pill){
   if(count!==n){generation++;count=n;slot.replaceChildren(...Array.from({length:n},(_,i)=>new Option('演员 '+'ABCDEF'[i],i)));$('avatar').value='';sync()}
-  for(const [i,a] of map){a.root.visible=i<n&&style!=='立方体';if(!a.root.visible)continue;const g=actors[i].g;g.visible=false;let mat=white;g.traverse(m=>{if(m.isMesh)mat=m.material});a.update(t,g,mat)}
+  for(const [i,a] of map){a.root.visible=i<n&&style!=='立方体'&&!pill;if(!a.root.visible)continue;const g=actors[i].g;g.visible=false;let mat=white;g.traverse(m=>{if(m.isMesh)mat=m.material});a.update(t,g,mat)}
  }}
 }
