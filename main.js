@@ -1,3 +1,4 @@
+import {zipSync,unzipSync,strToU8,strFromU8} from './zip.js'
 import {references} from './references.js'
 import {GLTFLoader} from './vendor/loaders/GLTFLoader.js'
 import {clone} from './vendor/utils/SkeletonUtils.js'
@@ -85,7 +86,7 @@ const sets = presets.map((_,i)=>{
   return g
 })
 const loader=new GLTFLoader(), props=[], names=Array.from($('item').options,o=>o.value)
-const [adult,model,...furniture]=await Promise.all([loader.loadAsync('./stage-ual.glb').catch(()=>null),...['actor',...names].map(name=>loader.loadAsync('./'+name+'.glb'))])
+const [adult,model,...furniture]=await Promise.all([loader.loadAsync('./stage-motion.glb').catch(()=>null),...['actor',...names].map(name=>loader.loadAsync('./'+name+'.glb'))])
 const white=new T.MeshStandardMaterial({color:0xf1eee7,roughness:.78})
 function asset(source,height){
   const root=clone(source), outer=group(scene)
@@ -99,8 +100,8 @@ function asset(source,height){
 }
 function makeActor(model,advanced,i){
   const g=asset(model.scene,1.8), mixer=new T.AnimationMixer(g.children[0])
-  const actions=(advanced?['Idle_Loop','Walk_Loop']:['Idle','Walk']).map(n=>mixer.clipAction(T.AnimationClip.findByName(model.animations,n)).play())
-  actions[1].setEffectiveWeight(0)
+  const actions=(advanced?['Idle_Loop','Walk_Loop','Jog_Fwd_Loop','Punch_Jab','Sitting_Idle_Loop']:['Idle','Walk']).map(n=>mixer.clipAction(T.AnimationClip.findByName(model.animations,n)).play())
+  actions.slice(1).forEach(a=>a.setEffectiveWeight(0))
   mixer.setTime(0)
   g.updateMatrixWorld(true)
   const box=new T.Box3().setFromObject(g,true)
@@ -261,10 +262,15 @@ function basic(s,u){
     if(data.keys?.[i])Object.assign(a,read(data.keys[i],['x','z']))
   })
   if(data.keys?.cam){const k=read(data.keys.cam,['x','z']);frame.eye[0]=k.x+params.offset;frame.eye[2]=k.z}
+  if(data.performance==='转身')for(const a of frame.cast)a.yaw+=Math.PI*time
   frame.lens=data.lens||params.lens
   if(data.station==='低机位')frame.eye[1]=.45
   if(data.station==='高机位')frame.eye[1]=3.4
   if(data.position)frame.cast.forEach((a,i)=>{if(s.subject==='all'||s.subject.includes('ABCDEF'[i]))a.x+=data.position})
+  const angle=data.angle||'主机位'
+  const radius=Math.hypot(frame.eye[0]-frame.target[0],frame.eye[2]-frame.target[2])
+  if(angle==='高位')frame.eye[1]+=2.5
+  if(angle==='左侧'||angle==='右侧'){frame.eye[0]=frame.target[0]+radius*(angle==='左侧'?-1:1);frame.eye[2]=frame.target[2]+.01}
   return frame
 }
 function pose(s,u){
@@ -327,7 +333,9 @@ function render(force=false){
     g.position.set(x,0,z)
     g.rotation.y=yaw
     const moving=!!((["前行","横走","后退","绕行"].includes(s.action)&&(s.subject==="all"||s.subject.includes("ABCDEF"[idx])))||extras[i].keys?.[idx]?.length>1||extras[i].moving)
-    actions[0].setEffectiveWeight(moving?0:1);actions[1].setEffectiveWeight(moving?1:0)
+    const role=extras[i].performance,action=['自动','走','跑','打','坐'].indexOf(role)
+    const choice=action>0&&action<actions.length?action:role==='转身'?0:Number(moving)
+    actions.forEach((a,k)=>a.setEffectiveWeight(k===choice?1:0))
     mixer.setTime(t)
     ground(actors[idx])
   })
@@ -349,6 +357,7 @@ function render(force=false){
     document.querySelectorAll('tbody tr').forEach((row,j)=>row.classList.toggle('active',i===j))
     $('info').textContent=`${String(i+1).padStart(2,'0')} / ${shots.length}　${overhead?'橙：机位轨迹　蓝：走位':sizes[s.size][0]+' · '+moves[s.move]+'　'+lens+' mm'}`
     current=i
+    $('angle').value=extras[i].angle||'主机位';$('performance').value=extras[i].performance||'自动';updateLock()
     $('linkShot').disabled=!i;$('linkShot').textContent=extras[i].linked?'解除续接':'续接前镜'
     $('motion').value=extras[i].template||''
     $('lens').value=lens;$('lens').nextElementSibling.textContent=lens+'mm'
@@ -363,6 +372,7 @@ function render(force=false){
   if(overhead)gizmo.updateTarget(id==='cam'?marker:id.startsWith('p')?props[+id.slice(1)]?.g:actors[+id]?.g)
   else gizmo.hide()
   skin()
+  if(stageProp){stageProp.visible=$('mode').value!=='红白绿幕'||overhead;sets.forEach(o=>o.visible=false)}
   refs.draw(t,actors,params.count,rig.value,overhead)
   renderer.render(scene,overhead?plan:camera)
   $('smpte').textContent=fmt(t)+':'+String(Math.floor(t%1*24)).padStart(2,'0')+' / 24 fps'
@@ -399,6 +409,7 @@ function apply(data){
   render(true)
 }
 function load(i){
+ locks.clear();clearSet();
   preset=i
   $('mode').selectedIndex=0;swapped=false
   selectedSource=null;qcKey='';sourceFrame=null
@@ -569,7 +580,12 @@ $('open').onclick=()=>$('project').click()
 $('project').onchange=async e=>{
  try{
  const f=e.target.files[0];if(!f||f.size>80000000)throw Error()
- restore(JSON.parse(await f.text()))
+ let text
+ if(f.name.toLowerCase().endsWith('.zip')){
+ const content=unzipSync(new Uint8Array(await f.arrayBuffer()),{filter:e=>e.name==='project.json'&&e.originalSize<30000000})
+ if(!content['project.json'])throw Error();text=strFromU8(content['project.json'])
+ }else text=await f.text()
+ restore(JSON.parse(text))
  }catch{$('notice').textContent='无法读取，请检查工程版本与关键帧。'}finally{e.target.value=''}
 }
 function restore(j){
@@ -579,7 +595,7 @@ function restore(j){
  const data=j.version===3?j.extras:rows.map(()=>({}))
  if(data.length!==rows.length||!(j.props||[]).every(p=>names.includes(p.name)&&valid(p))||!(j.anchors||[]).every(valid))throw Error()
  for(const d of data){if(!d||typeof d!=='object')throw Error();for(const track of [d.motion,d.analysis,...Object.values(d.keys||{})])if(track!==undefined&&(!Array.isArray(track)||!track.length||!track.every(k=>valid(k)&&Number.isFinite(k.frame))))throw Error()}
- load(idx);chooseRig(j.master?.style||(j.master?.mode==='立方体'?'立方体':'原素体'));$('mode').value=j.master?.mode==='立方体'?'红白素体':j.master?.mode||'素体';swapped=!!j.master?.swapped;for(const k of Object.keys(params)){$(k).value=j.params[k];$(k).oninput()}
+ load(idx);locks=new Set(j.desk?.locks||[]);$('ratio').value=j.desk?.ratio||'自动画幅';aspect();if(j.desk?.localSet)$('msg').textContent='本地布景需重选';chooseRig(j.master?.style||(j.master?.mode==='立方体'?'立方体':'原素体'));$('mode').value=j.master?.mode==='立方体'?'红白素体':j.master?.mode||'素体';swapped=!!j.master?.swapped;for(const k of Object.keys(params)){$(k).value=j.params[k];$(k).oninput()}
  anchors=j.anchors||[];for(const prop of j.props||[])addProp(prop.name,prop.x,prop.z)
  arrange(rows,data);jump(Math.min(total,Math.max(0,+j.t||0)));refs.clearAll(j.referenceSlots);render(true);$('notice').textContent='工程已载入'+(j.referenceSlots?.length?' · 本地演员须重选 GLB':'')
 }
@@ -638,10 +654,10 @@ function pack(one=false){
  const rows=one?[shots[current]]:shots,meta=one?[extras[current]]:extras,duration=one?rows[0].duration:total
  const director=emptyScene({source:'web',validation:'draft'})
  director.timeline.durationFrames=Math.ceil(duration*24)
- director.figures=Array.from({length:params.count},(_,i)=>({id:'actor-'+i,asset:rig.value==='高级白模'?'stage-ual.glb':rig.value==='原素体'?'actor.glb':'cube',variant:i%2?'slim':'broad'}));director.cameras=[{id:'cam',lens:params.lens}]
+ director.figures=Array.from({length:params.count},(_,i)=>({id:'actor-'+i,asset:rig.value==='高级白模'?'stage-motion.glb':rig.value==='原素体'?'actor.glb':'cube',variant:i%2?'slim':'broad'}));director.cameras=[{id:'cam',lens:params.lens}]
  director.props=props.map(({name,g},i)=>({id:'prop-'+i,name,x:g.position.x,z:g.position.z}))
  const output=rows.map((r,i)=>{const start=one?0:r.start;const samples=trajectory(r).map(k=>({...k,time:k.time-r.start+start}));director.timeline.tracks.push({id:'shot-'+i,startFrame:Math.round(start*24),endFrame:Math.round((start+r.duration)*24),kind:r.move});return {...r,index:i,start,trajectory:samples}})
- return structuredClone({version:3,referenceSlots:refs.slots(),master:{mode:$('mode').value,swapped,style:rig.value},director,anchors,props:director.props,extras:meta,preset:presets[preset][0],params,total:duration,t:one?0:t,shots:output})
+ return structuredClone({version:3,desk:{locks:[...locks],ratio:$('ratio').value,localSet:!!stageProp},referenceSlots:refs.slots(),master:{mode:$('mode').value,swapped,style:rig.value},director,anchors,props:director.props,extras:meta,preset:presets[preset][0],params,total:duration,t:one?0:t,shots:output})
 }
 function savePack(j){download(new Blob([JSON.stringify(j)],{type:'application/json'}),'json')}
 $('single').onclick=()=>savePack(pack(true))
@@ -663,12 +679,13 @@ $('assemble').onclick=()=>{
  const first=jobs[0];if(jobs.some(j=>j.preset!==first.preset||JSON.stringify([j.props,j.anchors,j.params])!==JSON.stringify([first.props,first.anchors,first.params])))return $('queue').textContent='布景或全局参数不同，请分组导出。'
  restore(structuredClone({version:3,master:first.master,preset:presets[first.preset][0],params:first.params,props:first.props,anchors:first.anchors,shots:jobs.map(j=>j.row),extras:jobs.map(j=>j.data)}));view(false)
 }
-$('more').onclick=()=>count(params.count+1);$('less').onclick=()=>count(params.count-1);$('object').onchange=()=>render(true)
+$('more').onclick=()=>count(params.count+1);$('less').onclick=()=>count(params.count-1);$('object').onchange=()=>{updateLock();render(true)}
 $('solve').onclick=()=>{
  const s=shots[current],d=extras[current],keys=d.keys??={},obs=props.map(({g})=>{const b=new T.Box3().setFromObject(g);return {minX:b.min.x-.22,maxX:b.max.x+.22,minZ:b.min.z-.22,maxZ:b.max.z+.22}})
  let blocked=0,turns=0
  const start=sample(s,0).cast,end=sample(s,1).cast
  for(let i=0;i<params.count;i++){
+  if(locks.has(String(i)))continue
   const a=start[i],b=end[i];for(let j=0;j<i;j++){const dx=b.x-end[j].x,dz=b.z-end[j].z,r=Math.hypot(dx,dz);if(r<.65)b.x=end[j].x+Math.sign(dx||1)*softClampDistance(r,.65)}
   const via=solveSafeTrajectory(a,b,obs);if(via.some((pt,k)=>k&&obs.some(o=>lineSegmentIntersectsAABB(via[k-1],pt,o)))){blocked++;continue}
   const list=keys[i]||[{frame:0,x:a.x,z:a.z},{frame:1,x:b.x,z:b.z}]
@@ -764,10 +781,10 @@ function sample(s,u){
  return now
 }
 $('linkShot').onclick=()=>{if(!current)return;extras[current].linked=!extras[current].linked;invalidate();jump(shots[current].start);render(true)}
-function cuts(){return shots.map((r,i)=>{const d=extras[i],source=d.source||null,raw=source?+(source[1]-source[0]).toFixed(6):r.duration;return {shot:i+1,source,originalSeconds:raw,projectIn:r.start,projectSeconds:r.duration,ceilSeconds:Math.ceil(raw),transition:d.linked?'连续':source?(source[0]===0?'素材起始':d.analysis?'硬切候选':'人工切点'):i?'人工切点':'工程起始',linked:!!d.linked}})}
+function cuts(){return shots.map((r,i)=>{const d=extras[i],source=d.source||null,raw=source?+(source[1]-source[0]).toFixed(6):r.duration;return {shot:i+1,source,originalSeconds:raw,rhythm:r.duration<2?'快':r.duration<5?'中':'缓',projectIn:r.start,projectSeconds:r.duration,ceilSeconds:Math.ceil(raw),transition:d.linked?'连续':source?(source[0]===0?'素材起始':d.analysis?'硬切候选':'人工切点'):i?'人工切点':'工程起始',linked:!!d.linked}})}
 function cutList(){
  $('linkShot').disabled=current===0;$('linkShot').textContent=extras[current].linked?'解除续接':'续接前镜';$('identity').textContent='母版身份 · '+roles()
- $('cuts').replaceChildren(...cuts().map((r,i)=>{const b=button(`${r.shot} / ${r.transition}`,()=>jump(r.projectIn));b.append(node('small',`${r.source?r.source.join('–')+'s':'工程 '+r.projectIn.toFixed(2)+'s'} · 建议 ${r.ceilSeconds}s`));return b}))
+ $('cuts').replaceChildren(...cuts().map((r,i)=>{const b=button(`${r.shot} / ${r.transition} · ${r.rhythm}`,()=>jump(r.projectIn));b.append(node('small',`${r.source?r.source.join('–')+'s':'工程 '+r.projectIn.toFixed(2)+'s'} · 建议 ${r.ceilSeconds}s`));return b}))
 }
 const jsonOut=value=>download(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}),'json')
 $('sheet').onclick=()=>jsonOut(cuts())
@@ -816,4 +833,43 @@ if(new URLSearchParams(location.search).has('inspectRig'))window.rigReadout=()=>
  return {bone:bone?.name,q:bone?.quaternion.toArray(),floor:box.min.y,height:box.max.y,x:g.position.x,z:g.position.z,eye:camera.position.toArray(),lens:camera.getFocalLength(),clip:actions.find(a=>a.getEffectiveWeight()>0)?.getClip().name}
 })
 const refs=references({T,GLTFLoader,scene,white,red,render,view,pause,download,canvas,rig,chooseRig,invalidate})
+let stageProp=null,locks=new Set(),setRevision=0
+const fig=canvas.parentElement
+function aspect(){const ratio=$('ratio').value;fig.classList.toggle('portrait',ratio==='9:16');fig.style.aspectRatio=ratio.includes(':')?ratio.replace(':',' / '):'';resize()}
+$('ratio').onchange=aspect
+$('angle').onchange=()=>{extras[current].angle=$('angle').value;invalidate();view(false)}
+$('glass').onchange=()=>{if($('glass').value){$('lens').value=$('glass').value;$('lens').dispatchEvent(new Event('input'));$('glass').value=''}}
+$('performance').onchange=()=>{extras[current].performance=$('performance').value;invalidate();render(true);if(actors!==premium)$('msg').textContent='跑、打、坐仅高级白模支持'}
+$('pin').onclick=()=>{const d=structuredClone(extras[current]),lens=+$('lens').value;const b=button(`${$('angle').value} ${lens}mm`,()=>{if(locks.has('cam'))return;Object.assign(extras[current],{angle:d.angle,lens,motion:d.motion,template:d.template});invalidate();view(false)});$('pins').append(b)}
+function updateLock(){const on=locks.has($('object').value);$('lock').textContent=on?'解锁对象':'锁定对象';$('lock').setAttribute('aria-pressed',on)}
+$('lock').onclick=()=>{const id=$('object').value;if(locks.has(id))locks.delete(id);else locks.add(id);updateLock();$('msg').textContent='锁定保护点选位移、移除及镜头参数；切换工程将载入对应锁'}
+for(const id of ['stage','remove','clear','less','count','lens','angle','motion','glass','offset']){
+ const el=$(id);el.addEventListener(el.type==='range'?'input':el.tagName==='SELECT'?'change':'click',e=>{
+ const key=['lens','angle','motion','glass','offset'].includes(id)?'cam':$('object').value
+ if(locks.has(key)||(['count','less'].includes(id)&&locks.size)||id==='remove'&&[...locks].some(k=>k.startsWith('p'))){e.stopImmediatePropagation();if(el.type==='range')el.value=params[id];$('glass').value='';$('msg').textContent='对象已锁定，先解锁再编辑';render(true)}
+ },true)
+}
+function clearSet(){setRevision++;if(stageProp){scene.remove(stageProp);stageProp.traverse(m=>{if(m.isMesh)m.geometry.dispose()});stageProp=null}$('setFile').value=''}
+$('unset').onclick=()=>{clearSet();render(true)}
+$('setFile').onchange=async e=>{
+ const rev=++setRevision,file=e.target.files[0];if(!file)return
+ try{
+ if(file.size>32000000)throw Error()
+ const bytes=await file.arrayBuffer(),dv=new DataView(bytes),n=dv.getUint32(12,true);if(dv.getUint32(0,true)!==0x46546c67||n>6000000)throw Error()
+ const doc=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,20,n)))
+ if(doc.skins?.length||doc.images?.length||doc.buffers?.some(b=>b.uri!==undefined)||doc.extensionsRequired?.length||doc.accessors?.some(a=>a.count>2000000))throw Error()
+ const manager=new T.LoadingManager();manager.setURLModifier(()=>{throw Error()});const result=await new GLTFLoader(manager).parseAsync(bytes,'');if(rev!==setRevision)return
+ const root=result.scene,box=new T.Box3().setFromObject(root),mid=box.getCenter(new T.Vector3()),w=box.max.x-box.min.x;if(!(w>0))throw Error()
+ clearSet();root.traverse(m=>{if(m.isMesh){m.material=white;m.castShadow=m.receiveShadow=true;if(!m.geometry.attributes.normal)m.geometry.computeVertexNormals()}});root.position.sub(new T.Vector3(mid.x,box.min.y,mid.z));stageProp=group(scene);stageProp.add(root);stageProp.scale.setScalar(7/w);$('msg').textContent='本地白盒 GLB 已载入 · 7 m';view(false)
+ }catch{$('msg').textContent='拒绝此布景：需无贴图、无外链的静态 GLB'}
+}
+const takes={}
+function captureTake(k){pause();render();const j=pack(),image=canvas.toDataURL('image/png');takes[k]={j,image};$('ab').replaceChildren();for(const [id,v] of Object.entries(takes)){const b=button(`恢复 ${id} · ${v.j.shots.length} 镜 · ${v.j.t.toFixed(2)}s`,()=>restore(structuredClone(v.j))),pic=new Image();pic.src=v.image;b.append(pic);$('ab').append(b)}}
+$('takeA').onclick=()=>captureTake('A');$('takeB').onclick=()=>captureTake('B')
+$('remix').onclick=()=>{captureTake('A');$('saveLocal').click();if(locks.has('cam'))return;const d=extras[current];d.angle=d.angle==='左侧'?'右侧':'左侧';d.lens=50;invalidate();view(false);captureTake('B');$('msg').textContent='原工程 A · 50mm 侧机位 B，点击画面恢复。'}
+$('bundle').onclick=async()=>{
+ pause();render();const j=pack(),blob=await new Promise(done=>canvas.toBlob(done)),parts={'project.json':strToU8(JSON.stringify(j)),'cuts.json':strToU8(JSON.stringify(cuts())),'preview.png':new Uint8Array(await blob.arrayBuffer())}
+ for(const [key,v] of Object.entries(takes))parts['take-'+key+'.json']=strToU8(JSON.stringify(v.j))
+ download(new Blob([zipSync(parts,{level:3})],{type:'application/zip'}),'zip')
+}
 resize();view(false);load(0);new ResizeObserver(resize).observe(canvas)
