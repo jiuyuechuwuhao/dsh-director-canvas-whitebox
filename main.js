@@ -84,7 +84,7 @@ const sets = presets.map((_,i)=>{
   return g
 })
 const loader=new GLTFLoader(), props=[], names=Array.from($('item').options,o=>o.value)
-const [model,...furniture]=await Promise.all(['actor',...names].map(name=>loader.loadAsync('./'+name+'.glb')))
+const [adult,model,...furniture]=await Promise.all([loader.loadAsync('./stage-ual.glb').catch(()=>null),...['actor',...names].map(name=>loader.loadAsync('./'+name+'.glb'))])
 const white=new T.MeshStandardMaterial({color:0xf1eee7,roughness:.78})
 function asset(source,height){
   const root=clone(source), outer=group(scene)
@@ -96,9 +96,9 @@ function asset(source,height){
   outer.scale.setScalar(height/Math.max(.001,box.max.y-box.min.y))
   return outer
 }
-const actors=Array.from({length:6},()=>{
+function makeActor(model,advanced,i){
   const g=asset(model.scene,1.8), mixer=new T.AnimationMixer(g.children[0])
-  const actions=['Idle','Walk'].map(n=>mixer.clipAction(T.AnimationClip.findByName(model.animations,n)).play())
+  const actions=(advanced?['Idle_Loop','Walk_Loop']:['Idle','Walk']).map(n=>mixer.clipAction(T.AnimationClip.findByName(model.animations,n)).play())
   actions[1].setEffectiveWeight(0)
   mixer.setTime(0)
   g.updateMatrixWorld(true)
@@ -107,8 +107,44 @@ const actors=Array.from({length:6},()=>{
   const mid=box.getCenter(new T.Vector3())
   g.children[0].position.sub(new T.Vector3(mid.x,box.min.y,mid.z).divideScalar(g.scale.x))
   g.scale.multiplyScalar(scale)
-  return {g,mixer,actions}
-})
+  const feet=[]
+  if(advanced){
+    g.scale.multiplyScalar(i%2?.945:1.02)
+    g.traverse(mesh=>{
+      if(!mesh.isSkinnedMesh)return
+      mesh.geometry=mesh.geometry.clone()
+      const pos=mesh.geometry.attributes.position
+      for(let k=0;k<pos.count;k++){
+        const y=pos.getY(k),x=pos.getX(k),z=pos.getZ(k)
+        if(y<.26)feet.push([mesh,k])
+        const shoulder=T.MathUtils.smoothstep(y,.87,1.43)*(1-T.MathUtils.smoothstep(y,1.52,1.66))
+        const pelvis=Math.exp(-((y-.94)**2)/.018)
+        pos.setXYZ(k,x*(i%2?1-.125*shoulder+.08*pelvis:1+.07*shoulder),y,z*(i%2?.94:1))
+      }
+      pos.needsUpdate=true
+    })
+  }
+  return {g,mixer,actions,feet}
+}
+const original=Array.from({length:6},(_,i)=>makeActor(model,false,i))
+const premium=adult?Array.from({length:6},(_,i)=>makeActor(adult,true,i)):original
+let actors=premium
+const rig=$('styleRig'),point=new T.Vector3()
+rig.disabled=false
+if(!adult){rig.options[0].disabled=true;rig.selectedIndex=1;$('notice').textContent='高级白模加载失败，已启用原素体'}
+function chooseRig(name){
+ rig.value=name==='立方体'?name:name==='原素体'||!adult?'原素体':'高级白模'
+ actors=rig.value==='原素体'?original:premium
+ for(const a of [...original,...premium])a.g.visible=false
+}
+rig.onchange=()=>{chooseRig(rig.value);invalidate();render(true)}
+function ground({g,feet}){
+ if(!feet.length)return
+ g.updateMatrixWorld(true)
+ let min=Infinity
+ for(const [m,k] of feet)min=Math.min(min,m.getVertexPosition(k,point).applyMatrix4(m.matrixWorld).y)
+ g.position.y-=min
+}
 const motionLib=cameraShotPresetLibrary({mmToFov:mm=>360/Math.PI*Math.atan(10/mm)})
 $('motion').add(new Option('使用镜头原轨迹',''))
 for(const m of motionLib.all)$('motion').add(new Option(m.label,m.id))
@@ -292,6 +328,7 @@ function render(force=false){
     const moving=!!((["前行","横走","后退","绕行"].includes(s.action)&&(s.subject==="all"||s.subject.includes("ABCDEF"[idx])))||extras[i].keys?.[idx]?.length>1||extras[i].moving)
     actions[0].setEffectiveWeight(moving?0:1);actions[1].setEffectiveWeight(moving?1:0)
     mixer.setTime(t)
+    ground(actors[idx])
   })
   camera.setFocalLength(lens)
   if(fov){camera.fov=T.MathUtils.clamp(fov*35/lens,8,110);camera.updateProjectionMatrix()}
@@ -518,7 +555,7 @@ async function runBatch(only){
  $('batch').disabled=true;$('videos').disabled=true
  try{
  for(const [index,f] of files.entries()){if(only!==undefined&&index!==only)continue;const task=attempts[index];task.job=null;task.state="运行中";drawAttempts();try{
- const ref=remember(f);const rows=await analyse(f,n=>$('queue').textContent=[...log,`${f.name} · 第 ${n} 帧`].join('\n'));for(const row of rows){row.data.ref=ref;const r=compile(row.line)[0];jobs.push({label:f.name+' · '+row.data.source[0]+'s',row:r,data:row.data,thumbnail:row.thumbnail,preset,params:{...params,count:1},anchors:[],props:props.map(({name,g})=>({name,x:g.position.x,z:g.position.z}))})}
+ const ref=remember(f);const rows=await analyse(f,n=>$('queue').textContent=[...log,`${f.name} · 第 ${n} 帧`].join('\n'));for(const row of rows){row.data.ref=ref;const r=compile(row.line)[0];jobs.push({master:{style:rig.value,mode:$('mode').value,swapped},label:f.name+' · '+row.data.source[0]+'s',row:r,data:row.data,thumbnail:row.thumbnail,preset,params:{...params,count:1},anchors:[],props:props.map(({name,g})=>({name,x:g.position.x,z:g.position.z}))})}
  task.job=jobs[jobs.length-rows.length];task.state="完成 · "+rows.length+" 镜";drawAttempts();paintJobs();all.push(...rows);log.push(`${f.name} · ${rows.length} 镜`)
  }catch(e){task.state='失败';drawAttempts();log.push(f.name+' · '+e.message)}}
  if(all.length&&all.length<=200){anchors=[];count(1);script.value=all.map(r=>r.line).join('\n');apply(all.map(r=>r.data));view(false)}
@@ -540,7 +577,7 @@ function restore(j){
  const data=j.version===3?j.extras:rows.map(()=>({}))
  if(data.length!==rows.length||!(j.props||[]).every(p=>names.includes(p.name)&&valid(p))||!(j.anchors||[]).every(valid))throw Error()
  for(const d of data){if(!d||typeof d!=='object')throw Error();for(const track of [d.motion,d.analysis,...Object.values(d.keys||{})])if(track!==undefined&&(!Array.isArray(track)||!track.length||!track.every(k=>valid(k)&&Number.isFinite(k.frame))))throw Error()}
- load(idx);$('mode').value=j.master?.mode||'素体';swapped=!!j.master?.swapped;for(const k of Object.keys(params)){$(k).value=j.params[k];$(k).oninput()}
+ load(idx);chooseRig(j.master?.style||(j.master?.mode==='立方体'?'立方体':'原素体'));$('mode').value=j.master?.mode==='立方体'?'红白素体':j.master?.mode||'素体';swapped=!!j.master?.swapped;for(const k of Object.keys(params)){$(k).value=j.params[k];$(k).oninput()}
  anchors=j.anchors||[];for(const prop of j.props||[])addProp(prop.name,prop.x,prop.z)
  arrange(rows,data);jump(Math.min(total,Math.max(0,+j.t||0)));$('notice').textContent='工程已载入'
 }
@@ -599,10 +636,10 @@ function pack(one=false){
  const rows=one?[shots[current]]:shots,meta=one?[extras[current]]:extras,duration=one?rows[0].duration:total
  const director=emptyScene({source:'web',validation:'draft'})
  director.timeline.durationFrames=Math.ceil(duration*24)
- director.figures=Array.from({length:params.count},(_,i)=>({id:'actor-'+i,asset:'actor.glb'}));director.cameras=[{id:'cam',lens:params.lens}]
+ director.figures=Array.from({length:params.count},(_,i)=>({id:'actor-'+i,asset:rig.value==='高级白模'?'stage-ual.glb':rig.value==='原素体'?'actor.glb':'cube',variant:i%2?'slim':'broad'}));director.cameras=[{id:'cam',lens:params.lens}]
  director.props=props.map(({name,g},i)=>({id:'prop-'+i,name,x:g.position.x,z:g.position.z}))
  const output=rows.map((r,i)=>{const start=one?0:r.start;const samples=trajectory(r).map(k=>({...k,time:k.time-r.start+start}));director.timeline.tracks.push({id:'shot-'+i,startFrame:Math.round(start*24),endFrame:Math.round((start+r.duration)*24),kind:r.move});return {...r,index:i,start,trajectory:samples}})
- return structuredClone({version:3,master:{mode:$('mode').value,swapped},director,anchors,props:director.props,extras:meta,preset:presets[preset][0],params,total:duration,t:one?0:t,shots:output})
+ return structuredClone({version:3,master:{mode:$('mode').value,swapped,style:rig.value},director,anchors,props:director.props,extras:meta,preset:presets[preset][0],params,total:duration,t:one?0:t,shots:output})
 }
 function savePack(j){download(new Blob([JSON.stringify(j)],{type:'application/json'}),'json')}
 $('single').onclick=()=>savePack(pack(true))
@@ -614,15 +651,15 @@ function paintJobs(){
  jobs.forEach((job,i)=>{
   const card=node('article',`${i+1} · ${job.label}`)
   if(job.thumbnail){const im=new Image();im.src=job.thumbnail;im.width=80;im.style.display='block';card.append(im)}
-  const open=()=>{restore(structuredClone({version:3,preset:presets[job.preset][0],params:job.params,props:job.props,anchors:job.anchors,shots:[job.row],extras:[job.data]}));activeJob=job;job.compiled=true;view(false);paintJobs()}
+  const open=()=>{restore(structuredClone({version:3,master:job.master,preset:presets[job.preset][0],params:job.params,props:job.props,anchors:job.anchors,shots:[job.row],extras:[job.data]}));activeJob=job;job.compiled=true;view(false);paintJobs()}
   card.classList.toggle('active',job===activeJob);card.append(node('small',`${job.row.duration}s · ${moves[job.row.move]} · ${job.compiled?'已编译':'待单镜编译'} · ${job.data.analysis?'估计':'人工'} / 未审`),button('编译预览',open),button('导出',()=>{open();savePack(pack(true))}),button('移除',()=>{jobs.splice(i,1);if(activeJob===job)resetSelection();render(true);paintJobs()}));$('jobs').append(card)
  })
 }
-$('enqueue').onclick=()=>{const j=pack(true);jobs.push({preset,label:$('title').textContent,params:j.params,anchors:j.anchors,props:j.props,row:j.shots[0],data:j.extras[0]});paintJobs()}
+$('enqueue').onclick=()=>{const j=pack(true);jobs.push({master:j.master,preset,label:$('title').textContent,params:j.params,anchors:j.anchors,props:j.props,row:j.shots[0],data:j.extras[0]});paintJobs()}
 $('assemble').onclick=()=>{
  if(!jobs.length||jobs.length>200)return $('queue').textContent='可合编 1–200 镜'
  const first=jobs[0];if(jobs.some(j=>j.preset!==first.preset||JSON.stringify([j.props,j.anchors,j.params])!==JSON.stringify([first.props,first.anchors,first.params])))return $('queue').textContent='布景或全局参数不同，请分组导出。'
- restore(structuredClone({version:3,preset:presets[first.preset][0],params:first.params,props:first.props,anchors:first.anchors,shots:jobs.map(j=>j.row),extras:jobs.map(j=>j.data)}));view(false)
+ restore(structuredClone({version:3,master:first.master,preset:presets[first.preset][0],params:first.params,props:first.props,anchors:first.anchors,shots:jobs.map(j=>j.row),extras:jobs.map(j=>j.data)}));view(false)
 }
 $('more').onclick=()=>count(params.count+1);$('less').onclick=()=>count(params.count-1);$('object').onchange=()=>render(true)
 $('solve').onclick=()=>{
@@ -703,15 +740,15 @@ $('review').addEventListener('toggle',()=>{if(!$('review').open){invalidate();ph
 
 let swapped=false
 const red=new T.MeshStandardMaterial({color:0xd82a32}),green=new T.Color(0x00df39),normal=scene.background,defaultFog=scene.fog
-const blocks=actors.map(()=>part(scene,0,.9,0,.62,1.8,.47)),backdrop=scene.children.filter(o=>!o.isLight&&!actors.some(a=>a.g===o)&&!blocks.includes(o)&&o!==paths&&o!==gizmo.getGroup())
+const blocks=actors.map(()=>part(scene,0,.9,0,.62,1.8,.47)),backdrop=scene.children.filter(o=>!o.isLight&&![...original,...premium].some(a=>a.g===o)&&!blocks.includes(o)&&o!==paths&&o!==gizmo.getGroup())
 function skin(){
- const mode=$('mode').value,box=mode==='立方体',key=mode==='红白绿幕'&&!overhead
+ const mode=$('mode').value,box=rig.value==='立方体',key=mode==='红白绿幕'&&!overhead
  scene.background=key?green:normal;scene.fog=key?null:defaultFog
  for(const o of backdrop)o.visible=!key&&(!sets.includes(o)||o===sets[preset]);for(const p of props)p.g.visible=!key
  actors.forEach(({g},i)=>{const b=blocks[i],mat=mode!=='素体'&&i%2===Number(swapped)?red:white;b.visible=box&&i<params.count;b.position.copy(g.position);b.position.y=.9;b.rotation.copy(g.rotation);b.material=mat;g.visible=!box&&i<params.count;g.traverse(o=>{if(o.isMesh)o.material=mat})})
 }
 function roles(){return actors.slice(0,params.count).map((_,i)=>'ABCDEF'[i]+'：'+(i%2===Number(swapped)?'红':'白')).join('、')}
-$('mode').onchange=()=>{invalidate();render(true)};$('swap').onclick=()=>{swapped=!swapped;if(!$('mode').selectedIndex)$('mode').selectedIndex=1;$('mode').onchange()}
+$('mode').onchange=()=>{if($('mode').value==='立方体'){chooseRig('立方体');$('mode').value='红白素体'}else if(rig.value==='立方体')chooseRig('高级白模');invalidate();render(true)};$('swap').onclick=()=>{swapped=!swapped;if(!$('mode').selectedIndex)$('mode').selectedIndex=1;$('mode').onchange()}
 function sample(s,u){
  const now=basic(s,u),prev=shots[s.index-1]
  if(!prev||!extras[s.index]?.linked)return now
@@ -771,4 +808,9 @@ $('motionFile').onchange=async e=>{
  mocap={format,bytes:file.size,adapter:'metadata-only',retargeted:false,modelInvoked:false,license:'未核权；GVHMR / SMPL-X 非商用，仅研究',output:'接口清单，不含骨骼或动作文件'};$('license').textContent=format+' 文件头匹配 · 仅元数据';$('handoff').disabled=false
 }
 $('handoff').onclick=()=>{if(mocap)jsonOut(mocap)}
+if(new URLSearchParams(location.search).has('inspectRig'))window.rigReadout=()=>actors.slice(0,params.count).map(({g,actions})=>{
+ const bone=g.getObjectByName('thigh_l')||g.getObjectByName('Head')
+ const box=new T.Box3().setFromObject(g,true)
+ return {bone:bone?.name,q:bone?.quaternion.toArray(),floor:box.min.y,height:box.max.y,x:g.position.x,z:g.position.z,eye:camera.position.toArray(),lens:camera.getFocalLength(),clip:actions.find(a=>a.getEffectiveWeight()>0)?.getClip().name}
+})
 resize();view(false);load(0);new ResizeObserver(resize).observe(canvas)
