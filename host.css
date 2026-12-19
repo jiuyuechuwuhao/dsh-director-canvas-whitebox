@@ -276,3 +276,15 @@ body.screening #monitor,body.screening .dd-timeline-dock{grid-column:1}
  .rail-btn{min-height:var(--h-touch)}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* Phase B additions: QC lights, A/B diff table, camList tag styling */
+.dd-qc-lights{display:flex;gap:5px;margin-bottom:6px}
+.dd-qc-dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--color-muted,#70778a)}
+.dd-qc-dot[data-state="ok"]{background:var(--color-ok,#3ecf6c)}
+.dd-qc-dot[data-state="warn"]{background:var(--color-warn,#e0a93e)}
+.dd-qc-dot[data-state="unknown"]{background:var(--color-muted,#70778a)}
+table.dd-ab-diff{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px}
+table.dd-ab-diff th,table.dd-ab-diff td{padding:4px 6px;text-align:left;border-bottom:1px solid rgba(255,255,255,.08)}
+table.dd-ab-diff tr.diff td{color:var(--color-warn,#e0a93e)}
+#camList .dd-template-card{display:flex;gap:6px;align-items:center;padding:6px 9px;width:100%;text-align:left;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:10px;margin-bottom:6px;color:inherit;font:inherit;cursor:pointer}
+#camList .dd-chip{padding:2px 7px;font-size:10px;border-radius:999px;background:rgba(142,193,255,.12);color:#8ec1ff}

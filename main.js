@@ -537,7 +537,8 @@ $('guideMode').onchange=guide
 $('gridToggle').onclick=()=>{gridOn=!gridOn;$('gridToggle').setAttribute('aria-pressed',String(gridOn));guide()}
 function objects(){
   const o=$('object');o.replaceChildren()
-  for(let i=0;i<params.count;i++)o.add(new Option('演员 '+ 'ABCDEF'[i],i))
+  const plates=typeof castNames==='function'?castNames():[]
+  for(let i=0;i<params.count;i++)o.add(new Option((plates[i]?plates[i]+'（'+'ABCDEF'[i]+'）':'演员 '+'ABCDEF'[i]),i))
   o.add(new Option('摄影机','cam'))
   props.forEach((p,i)=>o.add(new Option(`${i+1} · ${$('item').options[names.indexOf(p.name)].text}`,'p'+i)))
 }
@@ -744,6 +745,7 @@ $('assemble').onclick=()=>{
  restore(structuredClone({version:3,master:first.master,preset:presets[first.preset][0],params:first.params,props:first.props,anchors:first.anchors,shots:jobs.map(j=>j.row),extras:jobs.map(j=>j.data)}))
 }
 $('more').onclick=()=>count(params.count+1);$('less').onclick=()=>count(params.count-1);$('object').onchange=()=>{updateLock();render(true)}
+$('cast').oninput=()=>{objects();if(shots)cutList()}
 $('solve').onclick=()=>{
  const s=shots[current],d=extras[current],keys=d.keys??={},obs=props.map(({g})=>{const b=new T.Box3().setFromObject(g);return {minX:b.min.x-.22,maxX:b.max.x+.22,minZ:b.min.z-.22,maxZ:b.max.z+.22}})
  let blocked=0,turns=0
@@ -804,7 +806,12 @@ function showQC(){
  let size='未测 · 需头脚双点',composition='未测 · 需脚点标注',movement='未测 · 无独立轨迹'
  if(marksQC.length===2&&sourceFrame){const [top,bottom]=marksQC;const px=Math.hypot(((foot.x+1)/2-bottom.x)*w,((1-foot.y)/2-bottom.y)*h);size='实测 · 手标投影高度差 '+Math.abs((head.y-foot.y)/2-(bottom.y-top.y)).toFixed(3)+' H';composition='实测 · 手标脚点差 '+px.toFixed(1)+' px';d.qc={time:t,points:marksQC,px,size,width:w,height:h,lens:camera.getFocalLength()};phases(d)}
  if(d.analysis){const end=sample(shots[current],1),begin=sample(shots[current],0);movement=`估算 · 横移差 ${Math.abs(end.eye[0]-begin.eye[0]-d.analysis.at(-1).cam).toFixed(2)}m（同源估计，不判通过）`}
- const rows=['景别 · '+size,'角度 · 未测 · 缺少标定与角度真值','构图 · '+composition,'运镜 · '+movement,'运镜纪律 · '+disciplineText(shots[current]),'技术规格 · '+(w?`实测尺寸 ${w}×${h} → ${canvas.width}×${canvas.height}，帧率未测 · 无逐帧时间戳`:'未测 · 缺少本地参考')];$('qc').replaceChildren(...rows.map(x=>node('div',x)))
+ const dims=['景别 · '+size,'角度 · 未测 · 缺少标定与角度真值','构图 · '+composition,'运镜 · '+movement,'运镜纪律 · '+disciplineText(shots[current])]
+ const techRow='技术规格 · '+(w?`实测尺寸 ${w}×${h} → ${canvas.width}×${canvas.height}，帧率未测 · 无逐帧时间戳`:'未测 · 缺少本地参考')
+ const qcState=text=>text.includes('未测')?'unknown':text.includes('不足')||text.includes('不判通过')?'warn':'ok'
+ const lights=node('div','','dd-qc-lights')
+ dims.forEach(text=>{const dot=node('span','','dd-qc-dot');dot.dataset.state=qcState(text);dot.title=text;lights.append(dot)})
+ $('qc').replaceChildren(lights,...dims.map(x=>node('div',x)),node('div',techRow))
 }
 $('review').ontoggle=()=>{if($('review').open){pause();view(false)}}
 $('truth').onclick=e=>{if(!sourceFrame||overhead)return;if(marksQC.length===2)marksQC=[];marksQC.push({x:e.offsetX/e.target.clientWidth,y:e.offsetY/e.target.clientHeight});showQC()}
@@ -973,7 +980,7 @@ $('ratio').onchange=aspect
 $('angle').onchange=()=>{extras[current].angle=$('angle').value;invalidate();render(true)}
 $('glass').onchange=()=>{if($('glass').value){$('lens').value=$('glass').value;$('lens').dispatchEvent(new Event('input'));$('glass').value=''}}
 $('performance').onchange=()=>{extras[current].performance=$('performance').value;invalidate();render(true);if(actors!==premium)$('msg').textContent='跑、打、坐仅高级白模支持'}
-$('pin').onclick=()=>{const d=structuredClone(extras[current]),lens=+$('lens').value,label=`${$('angle').value} ${lens}mm`,restoreCam=()=>{if(locks.has('cam'))return;Object.assign(extras[current],{angle:d.angle,lens,motion:d.motion,template:d.template});invalidate();render(true)};$('pins').append(button(label,restoreCam));const row=button(`${label} · ${$('ratio').value}`,restoreCam);row.title='点击恢复此机位';$('camList').append(row)}
+$('pin').onclick=()=>{const d=structuredClone(extras[current]),lens=+$('lens').value,angle=$('angle').value,ratio=$('ratio').value,restoreCam=()=>{if(locks.has('cam'))return;Object.assign(extras[current],{angle:d.angle,lens,motion:d.motion,template:d.template});invalidate();render(true)};$('pins').append(button(`${angle} ${lens}mm`,restoreCam));const row=document.createElement('button');row.className='dd-template-card';row.title='点击恢复此机位';row.onclick=restoreCam;row.append(node('span',angle),node('span',lens+'mm','dd-chip'),node('span',ratio,'dd-chip'));$('camList').append(row)}
 function updateLock(){const on=locks.has($('object').value);$('lock').textContent=on?'解锁对象':'锁定对象';$('lock').setAttribute('aria-pressed',on)}
 $('lock').onclick=()=>{const id=$('object').value;if(locks.has(id))locks.delete(id);else locks.add(id);updateLock();$('msg').textContent='锁定保护点选位移、移除及镜头参数；切换工程将载入对应锁'}
 for(const id of ['stage','remove','clear','less','count','lens','angle','motion','glass','offset']){
@@ -997,7 +1004,16 @@ $('setFile').onchange=async e=>{
  }catch{nudge($('setFile'),'拒绝此布景：需 32 MB 内、无贴图、无骨骼、无外链的静态 GLB')}finally{e.target.value=''}
 }
 const takes={}
-function captureTake(k){pause();render();const j=pack(),image=canvas.toDataURL('image/png');takes[k]={j,image};$('ab').replaceChildren();for(const [id,v] of Object.entries(takes)){const b=button(`恢复 ${id} · ${v.j.shots.length} 镜 · ${v.j.t.toFixed(2)}s`,()=>restore(structuredClone(v.j))),pic=new Image();pic.src=v.image;b.append(pic);$('ab').append(b)}}
+function captureTake(k){pause();render();const j=pack(),image=canvas.toDataURL('image/png');takes[k]={j,image};$('ab').replaceChildren();for(const [id,v] of Object.entries(takes)){const b=button(`恢复 ${id} · ${v.j.shots.length} 镜 · ${v.j.t.toFixed(2)}s`,()=>restore(structuredClone(v.j))),pic=new Image();pic.src=v.image;b.append(pic);$('ab').append(b)}
+  if(takes.A&&takes.B){
+    const rowsAB=[['镜头数',takes.A.j.shots.length,takes.B.j.shots.length],['演员人数',takes.A.j.params.count,takes.B.j.params.count],['焦段(mm)',takes.A.j.params.lens,takes.B.j.params.lens],['预演模式',takes.A.j.master.mode,takes.B.j.master.mode],['总时长(s)',takes.A.j.t.toFixed(2),takes.B.j.t.toFixed(2)]]
+    const table=document.createElement('table');table.className='dd-ab-diff'
+    table.innerHTML='<thead><tr><th>参数</th><th>A</th><th>B</th></tr></thead>'
+    const tbody=document.createElement('tbody')
+    for(const [label,a,b] of rowsAB){const tr=document.createElement('tr');if(String(a)!==String(b))tr.classList.add('diff');tr.innerHTML=`<td>${label}</td><td>${a}</td><td>${b}</td>`;tbody.append(tr)}
+    table.append(tbody);$('ab').append(table)
+  }
+}
 $('takeA').onclick=()=>captureTake('A');$('takeB').onclick=()=>captureTake('B')
 $('remix').onclick=()=>{const top=overhead;view(false);captureTake('A');$('saveLocal').click();if(locks.has('cam')){view(top);return}const d=extras[current];d.angle=d.angle==='左侧'?'右侧':'左侧';d.lens=50;invalidate();captureTake('B');view(top);$('msg').textContent='原工程 A · 50mm 侧机位 B，点击画面恢复。'}
 $('bundle').onclick=async()=>{
