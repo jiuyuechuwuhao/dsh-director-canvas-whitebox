@@ -1072,6 +1072,13 @@ async function verifyStatus(){
   }
 }
 verifyStatus()
+document.querySelectorAll('.dd-mobile-tabs button').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelector('main').dataset.mobilePanel=btn.dataset.panel
+    document.querySelectorAll('.dd-mobile-tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)))
+  }
+})
+document.querySelector('main').dataset.mobilePanel='rail'
 $('rough').onclick=()=>{
  const rows=cuts().map((c,i)=>({...shots[i],duration:c.ceilSeconds}))
  if(rows.every((r,i)=>r.duration===shots[i].duration))return toast('每镜已是整秒，无需粗剪')
