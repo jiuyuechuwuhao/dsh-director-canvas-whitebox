@@ -53,6 +53,21 @@ const cameraShotPresetLibrary = ({ mmToFov }) => {
     Object.freeze({ id: 'surveillance_long', label: '长焦监看', detail: '长焦距离感', mode: 'third_person', params: Object.freeze({ distance: 44, height: 18, lookHeight: 4.2, fov: mmToFov(28), amplitude: 0.2, speed: 1.1, compositionX: -0.55, targetLead: 0.2, seedPhase: 0.35 }), motion: 'handheld' }),
     Object.freeze({ id: 'snorri_lock_close', label: '紧凑锁定', detail: 'SnorriCam 近距锁定', mode: 'third_person', params: Object.freeze({ distance: 6, height: 4.8, lookHeight: 4.4, fov: mmToFov(62), amplitude: 0.28, speed: 1.8, compositionY: 0.2, targetLead: 0, seedPhase: 0.7 }), motion: 'handheld' }),
     Object.freeze({ id: 'lens_breathe_pulse', label: '呼吸变焦', detail: 'Focus pulse', mode: 'third_person', params: Object.freeze({ distance: 17, height: 6.4, lookHeight: 3.8, fov: mmToFov(47), fovSwing: 10, amplitude: 1.2, speed: 0.44, targetLead: 0.7 }), motion: 'pulse_zoom' }),
+    Object.freeze({ id: 'orbit_sweep_120', label: '环绕 120°', detail: '半圈揭示', mode: 'orbit', params: Object.freeze({ distance: 16, height: 7, lookHeight: 3.6, fov: mmToFov(35), sweep: Math.PI * 2 / 3, targetLead: 0.5 }), motion: 'orbit' }),
+    Object.freeze({ id: 'orbit_sweep_back', label: '反向环绕 120°', detail: '逆时针半圈', mode: 'orbit', params: Object.freeze({ distance: 16, height: 7, lookHeight: 3.6, fov: mmToFov(35), sweep: -Math.PI * 2 / 3, targetLead: 0.5 }), motion: 'orbit' }),
+    Object.freeze({ id: 'truck_right', label: '右轨滑移', detail: '反向横移', mode: 'truck', params: Object.freeze({ distance: 18, height: 7, lookHeight: 3.5, fov: mmToFov(45), amplitude: 8, compositionX: -3, targetLead: 0.8 }), motion: 'truck_track' }),
+    Object.freeze({ id: 'crane_descend', label: '降落入场', detail: '自高处落下', mode: 'crane', params: Object.freeze({ distance: 24, height: 12, lookHeight: 3.8, fov: mmToFov(42), amplitude: -6.5, targetLead: 0.4, compositionY: 0.35 }), motion: 'crane_lift' }),
+    Object.freeze({ id: 'tilt_up_reveal', label: '仰摇揭示', detail: '由低处摇起', mode: 'pan', params: Object.freeze({ distance: 14, height: 4, lookHeight: 3, fov: mmToFov(40), amplitude: 9 }), motion: 'tilt_up' }),
+    Object.freeze({ id: 'eye_level', label: '平视 · 中焦', detail: '视线高度', mode: 'static', params: Object.freeze({ distance: 11, height: 6.4, lookHeight: 6.2, fov: mmToFov(50) }), motion: 'none' }),
+    Object.freeze({ id: 'birds_eye', label: '顶视 · 鸟瞰', detail: '垂直向下', mode: 'static', params: Object.freeze({ distance: 1.2, height: 26, lookHeight: 0, fov: mmToFov(28) }), motion: 'none' }),
+    Object.freeze({ id: 'worms_eye', label: '蚁视 · 贴地', detail: '地面高度', mode: 'static', params: Object.freeze({ distance: 7, height: 0.8, lookHeight: 7, fov: mmToFov(24) }), motion: 'none' }),
+    Object.freeze({ id: 'from_behind', label: '背后机位', detail: '从身后看', mode: 'static', params: Object.freeze({ distance: 12, height: 6.6, lookHeight: 6.2, fov: mmToFov(40), yawOffset: Math.PI }), motion: 'none' }),
+    Object.freeze({ id: 'long_lens_135', label: '长焦 · 135mm', detail: '远处压缩', mode: 'static', params: Object.freeze({ distance: 52, height: 7, lookHeight: 6.4, fov: mmToFov(135) }), motion: 'none' }),
+    Object.freeze({ id: 'ultra_wide_14', label: '超广 · 14mm', detail: '贴近广角', mode: 'static', params: Object.freeze({ distance: 3, height: 5, lookHeight: 6.2, fov: mmToFov(14) }), motion: 'none' }),
+    Object.freeze({ id: 'profile_90', label: '侧脸位 · 90°', detail: '正侧机位', mode: 'static', params: Object.freeze({ distance: 9, height: 6.6, lookHeight: 6.2, fov: mmToFov(50), yawOffset: Math.PI / 2 }), motion: 'none' }),
+    Object.freeze({ id: 'low_three_quarter', label: '低机位三分侧', detail: '仰拍侧前方', mode: 'static', params: Object.freeze({ distance: 8, height: 2, lookHeight: 7.4, fov: mmToFov(32), yawOffset: Math.PI / 4 }), motion: 'none' }),
+    Object.freeze({ id: 'bullet_orbit_180', label: '子弹时间半环绕', detail: '180° 环绕', mode: 'orbit', params: Object.freeze({ distance: 13, height: 5.5, lookHeight: 6, fov: mmToFov(40), sweep: Math.PI, targetLead: 0 }), motion: 'orbit' }),
+    Object.freeze({ id: 'crash_zoom_in', label: '急推变焦', detail: 'Crash zoom', mode: 'pan', params: Object.freeze({ distance: 16, height: 6.2, lookHeight: 3.7, fov: mmToFov(30), fovSwing: 18 }), motion: 'crash_zoom' }),
   ]);
 
   const byId = Object.freeze(Object.fromEntries(presets.map((preset) => [preset.id, preset])));
@@ -135,13 +150,15 @@ function buildShotPresetKeyframes({ preset, targetPosition, stageSize = 6.5, han
     let roll = rollDrift || 0;
 
     switch (preset.motion) {
-      case 'orbit':
+      case 'orbit': {
         const orbitRadius = Number.isFinite(effectiveParams.orbitRadiusOverride)
           ? effectiveParams.orbitRadiusOverride
           : Math.min(stageSize - 0.1, distance + (amplitude || 3));
-        cx = tx + Math.sin(dirYaw + eased * Math.PI * 2) * orbitRadius;
-        cz = tz + Math.cos(dirYaw + eased * Math.PI * 2) * orbitRadius;
+        const sweep = effectiveParams.sweep || Math.PI * 2;
+        cx = tx + Math.sin(dirYaw + eased * sweep) * orbitRadius;
+        cz = tz + Math.cos(dirYaw + eased * sweep) * orbitRadius;
         break;
+      }
       case 'push_in':
         cx -= Math.sin(dirYaw) * (amplitude || 4) * eased;
         cz -= Math.cos(dirYaw) * (amplitude || 4) * eased;
@@ -220,6 +237,13 @@ function buildShotPresetKeyframes({ preset, targetPosition, stageSize = 6.5, han
       case 'pulse_zoom':
         lensFov += (fovSwing || 6) * Math.sin(eased * Math.PI * 2) * 0.5;
         cy += sinH * (amplitude || 0.8);
+        break;
+      case 'tilt_up':
+        ly += (amplitude || 6) * eased;
+        if (fovSwing) lensFov += fovSwing * eased;
+        break;
+      case 'crash_zoom':
+        lensFov -= (fovSwing || 18) * Math.pow(eased, 3);
         break;
       default: break;
     }
