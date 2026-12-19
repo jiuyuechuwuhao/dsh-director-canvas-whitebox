@@ -288,3 +288,19 @@ table.dd-ab-diff th,table.dd-ab-diff td{padding:4px 6px;text-align:left;border-b
 table.dd-ab-diff tr.diff td{color:var(--color-warn,#e0a93e)}
 #camList .dd-template-card{display:flex;gap:6px;align-items:center;padding:6px 9px;width:100%;text-align:left;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:10px;margin-bottom:6px;color:inherit;font:inherit;cursor:pointer}
 #camList .dd-chip{padding:2px 7px;font-size:10px;border-radius:999px;background:rgba(142,193,255,.12);color:#8ec1ff}
+
+/* Phase C additions: empty states, mobile drawer tabs */
+#camList:empty::after{content:'还没有保存的机位，点击右侧「保存机位」添加';display:block;padding:10px;font-size:11px;color:var(--color-muted,#8b94a3)}
+#pins:empty::after{content:'暂无快速钉选';display:block;padding:6px 0;font-size:11px;color:var(--color-muted,#8b94a3)}
+#ab:empty::after{content:'还没有保存 A/B 对比，点击「存 A」或「存 B」';display:block;padding:10px;font-size:11px;color:var(--color-muted,#8b94a3)}
+.dd-wall:empty::after{content:'还没有资产缩略图';display:block;padding:10px;font-size:11px;color:var(--color-muted,#8b94a3)}
+.dd-mobile-tabs{display:none}
+@media(max-width:767px){
+  .dd-mobile-tabs{display:flex;order:2;gap:4px;padding:var(--space-2xs) var(--space-xs);border-bottom:var(--rule-hair) solid var(--color-rule)}
+  .dd-mobile-tabs button{flex:1;min-height:var(--h-touch)}
+  .dd-mobile-tabs button[aria-pressed=true]{color:var(--color-accent-2,#8ec1ff);border-color:var(--color-accent,#4f8cff)}
+  main:not([data-mobile-panel="rail"]) .dd-template-rail{display:none}
+  main:not([data-mobile-panel="inspector"]) .dd-inspector{display:none}
+  main:not([data-mobile-panel="dock"]) .dd-timeline-dock{display:none}
+  .dd-template-rail,.dd-inspector,.dd-timeline-dock{order:3}
+}
