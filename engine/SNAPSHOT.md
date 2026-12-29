@@ -1,4 +1,4 @@
-# 导演台引擎层快照（2026-12-30 07:48:21）
+# 导演台引擎层快照（2026-12-30 07:50:27）
 
 > 本地层真源：`DSH插件设计/engine-layer/`。云端只放协议、登记表与冒烟产出，不放引擎本体。
 > 同步方向单向发布：本地冒烟通过 → 快照同步进网页仓 `engine/` → 本地提交 → 等待 Muse 核验后推送。
@@ -10,7 +10,7 @@
 | 数据协议版本 (`schema_version`) | `director-scene/0.1` |
 | Bob 登记钉死版本 (`pinned_version`) | `1.3.3` |
 | Bob 实测运行版本 | `bob-macos-arm64 1.3.3` |
-| 同步时刻 | `2026-12-30 07:48:21` |
+| 同步时刻 | `2026-12-30 07:50:27` |
 
 ## 冒烟实测摘要
 - 帧范围：`1..24` @ `24.0` fps（共 `24` 帧）
@@ -26,4 +26,4 @@
 | `engine-registry.yaml` | 5373 | `016e3b291158e80af4f1906808042995357d2c83952b35fd8c2fad7f5d4d0630` |
 | `smoke-scene.glb` | 256624 | `21ee1b2e39e02dbb7b8419996c67659951a11e3c35ee8532f6fdf299f4c51f94` |
 | `smoke-preview.png` | 195277 | `c059f5ec6fd52d467bacecfcfb5984d995225242bf89c193dbd24b3289254fed` |
-| `smoke-report.json` | 3112 | `8dbcb802be193ca0277d37de84bc4add68331c63809b155b7e86ae55c257d63d` |
+| `smoke-report.json` | 3112 | `da475f273736f3374cd94ede6e5af10204aace613184ac6eade039e018c387a7` |
