@@ -20,15 +20,20 @@ engines:
     smoke: smoke/run_smoke.py bob
     rollback: current 指针切回上一版本目录
   gnm:
-    role: 演员资产/面部表情层
+    role: 演员资产/面部表情层（参数化白模，静态 GLB 导出无骨骼无混合形）
     source: https://github.com/google/GNM
     license: Apache-2.0
-    pinned_version: 待冒烟后钉 commit
+    pinned_version: "aa3c1150"
+    weights_version: "v4_0"
+    weights_file: weights/v4_0/gnm_body.npz
+    weights_sha256: "262c7a3ff1a3b28926b3b251324a58c465eace7a8d1950c9da28f41db3556353"
+    backend: numpy              # 最小依赖 + --no-deps，避开 TensorFlow 大包
     install:
+      mac: ~/Tools/gnm/aa3c1150
       vm: ~/workspace/sandbox/gnm/
     update_channel: semi-auto   # 半自动：预览版接口变化人工确认
     adapter: adapters/gnm_adapter.py
-    smoke: 待定
+    smoke: smoke/run_smoke.py gnm
     rollback: venv 与权重按 commit 并排存放
   actionmeshv2:
     role: 身体表演层（外置研究适配器，不进产品核心）
