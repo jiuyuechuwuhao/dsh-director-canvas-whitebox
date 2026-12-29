@@ -47,3 +47,34 @@ engines:
     source: GPL 项目
     license: GPL（不接代码）
     update_channel: monitor-only
+  camera:
+    role: 镜头逆向层（单目动态视频反推相机位姿/内参/焦距）
+    evaluation_report: adapters/camera/CANDIDATES.md
+    monst3r:
+      category: B类外置研究（非商用，禁入产品核心）
+      status: active-local-research
+      source: https://github.com/Junyi42/monst3r
+      license: CC BY-NC-SA 4.0（非商用）
+      pinned_version: "574cc77a"
+      submodule_croco: "bd6f4e07"
+      weights: MonST3R_PO-TA-S-W_ViTLarge_BaseDecoder_512_dpt/model.safetensors
+      weights_bytes: 2284790056
+      weights_sha256: "53089f3bf16ef8d546d9c00232474f2b42490ce359986a1795795c6dc07a3e57"
+      hardware: Apple Silicon MPS / CPU / NVIDIA CUDA（纯 PyTorch RoPE2D 回退，无需编译 curope）
+      install:
+        mac: ~/Tools/camera-eval/monst3r
+      update_channel: monitor-only
+      adapter: adapters/camera/monst3r_adapter.py
+      benchmark_qc:
+        truck_push_35mm: "mps 20.8s, focal 36.39mm (3.97%), rot 0.83deg, ATE 0.052m, reproj mean 4.45px / max 9.42px"
+        pure_zoom_28_52mm: "mps 20.7s, focal 35.04-40.88mm (17.71% err, zoom/dolly ambiguity), reproj mean 13.10px"
+    megasam:
+      category: B类候选（商用许可优，待云端 NVIDIA CUDA 节点补冒烟）
+      status: blocked-on-mac-needs-cuda
+      source: https://github.com/mega-sam/mega-sam
+      license: Apache-2.0（软件）/ CC-BY 4.0（材料）；base(DROID-SLAM) BSD-3-Clause
+      pinned_version: "a27b4e63"
+      submodule_base: "ee9ac6af"
+      hardware: 强制 Linux + NVIDIA CUDA GPU（sm_70+，CUDA 11.8+，需 nvcc 编译 droid_backends/lietorch 与 xformers）
+      blocker_mac: "base/setup.py CUDAExtension -> OSError: CUDA_HOME environment variable is not set"
+      update_channel: monitor-only
