@@ -36,12 +36,18 @@ engines:
     smoke: smoke/run_smoke.py gnm
     rollback: venv 与权重按 commit 并排存放
   actionmeshv2:
-    role: 身体表演层（外置研究适配器，不进产品核心）
+    role: 身体表演层（B类外置研究适配器，非商用含产物，严禁进产品核心）
+    status: external-cloud-bridge
     source: https://github.com/facebookresearch/ActionMeshV2
-    license: FAIR 非商用（含产出）
-    pinned_version: HF Space 2026-12-21 版
+    hf_space: https://huggingface.co/spaces/facebook/ActionMeshV2
+    license: FAIR Noncommercial Research License v1（非商用，明确覆盖所有产出与结果）
+    pinned_version: "faa3d3c0"
+    weights_mesh_total: "~16 GB（motion_diffusion 6.49GB + mesh coupler/decoupler 4.04GB + dinov2-large 1.22GB + TripoSG + RMBG-1.4）"
+    hardware: 本地推理强制 NVIDIA CUDA GPU（16GB+ 需 --low_vram，需编译 diso/gsplat）；Mac 走云端推理 + 本地 prepare/ingest 桥接
+    blocker_mac: "diso CUDA 扩展无法在 macOS arm64 编译（torch/utils/cpp_extension.py:3220 RuntimeError: Error compiling objects for extension）"
     update_channel: monitor-only
-    adapter: 待建（云端调用）
+    adapter: adapters/actionmesh/actionmesh_adapter.py
+    evaluation_report: adapters/actionmesh/CANDIDATE.md
   sculta-rattle:
     role: 只借交互与干涉质检思想，自研实现
     source: GPL 项目
