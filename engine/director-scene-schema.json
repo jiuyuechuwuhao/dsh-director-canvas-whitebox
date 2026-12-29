@@ -1,1 +1,100 @@
-{"actors":[{"asset":{"kind":"bob-skeleton|gnm|glb","ref":""},"height_m":1.7,"id":"actor_1","keyframes":[{"action":"idle","frame":1,"heading_deg":0,"position":[0,0,0]}]}],"cameras":[{"id":"cam_1","keyframes":[{"focal_mm":35,"frame":1,"look_at":[0,1.2,0],"position":[0,1.6,4]}]}],"handedness":"right","lights":[{"id":"key","kind":"point","position":[2,3,2],"power_w":60}],"schema":"director-scene/0.1","set":[{"color":[0.8,0.8,0.8],"id":"floor","kind":"box","position":[0,-0.05,0],"size":[8,0.1,8]}],"time":{"fps":24,"frame_end":1,"frame_start":1},"units":"meters","up_axis":"Y"}
+{
+  "schema": "director-scene/0.1",
+  "title": "Default Blocking Smoke Scene",
+  "units": "meters",
+  "up_axis": "Y",
+  "handedness": "right",
+  "time": {
+    "fps": 24,
+    "frame_start": 1,
+    "frame_end": 24
+  },
+  "render": {
+    "width": 640,
+    "height": 360,
+    "spp": 8,
+    "fast": true
+  },
+  "set": [
+    {
+      "id": "floor",
+      "kind": "box",
+      "position": [0, -0.05, 0],
+      "size": [8, 0.1, 8],
+      "color": [0.82, 0.84, 0.86]
+    },
+    {
+      "id": "back_mark",
+      "kind": "box",
+      "position": [0, 0.6, -2.6],
+      "size": [3.2, 1.2, 0.12],
+      "color": [0.70, 0.74, 0.78]
+    }
+  ],
+  "actors": [
+    {
+      "id": "actor_1",
+      "asset": {
+        "kind": "bob-skeleton",
+        "ref": "biped"
+      },
+      "height_m": 1.72,
+      "color": [0.29, 0.50, 0.71],
+      "keyframes": [
+        {
+          "frame": 1,
+          "position": [-1.4, 0.0, 0.2],
+          "heading_deg": 90,
+          "action": "walk"
+        },
+        {
+          "frame": 16,
+          "position": [0.5, 0.0, -0.2],
+          "heading_deg": 35,
+          "action": "walk"
+        },
+        {
+          "frame": 24,
+          "position": [0.8, 0.0, -0.2],
+          "heading_deg": 0,
+          "action": "wave"
+        }
+      ]
+    }
+  ],
+  "lights": [
+    {
+      "id": "key",
+      "kind": "area",
+      "position": [2.2, 3.6, 2.8],
+      "look_at": [0.0, 1.0, 0.0],
+      "size": 2.0,
+      "power_w": 380
+    },
+    {
+      "id": "fill",
+      "kind": "point",
+      "position": [-2.8, 2.4, 2.2],
+      "power_w": 90
+    }
+  ],
+  "cameras": [
+    {
+      "id": "cam_1",
+      "keyframes": [
+        {
+          "frame": 1,
+          "position": [0.0, 1.65, 4.6],
+          "look_at": [-0.8, 1.05, 0.0],
+          "focal_mm": 35
+        },
+        {
+          "frame": 24,
+          "position": [1.1, 1.55, 3.4],
+          "look_at": [0.7, 1.15, -0.2],
+          "focal_mm": 45
+        }
+      ]
+    }
+  ]
+}
