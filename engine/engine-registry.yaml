@@ -33,7 +33,9 @@ engines:
       vm: ~/workspace/sandbox/gnm/
     update_channel: semi-auto   # 半自动：预览版接口变化人工确认
     adapter: adapters/gnm_adapter.py
-    smoke: smoke/run_smoke.py gnm
+    morph_adapter: adapters/gnm_morph.py
+    morph_capability: glTF 2.0 morph targets GLB（中性基底 + smile/surprise/frown/focus 视觉标定 POSITION+NORMAL 差值目标 + expression_cycle 权重动画）；网页端 three.js 可直接驱动 morphTargetInfluences；Bob 1.3.3 load() 不直接读 glTF morph weights，经 gnm_morph.py eval 烘焙任意权重静帧 GLB 供 Bob 渲染
+    smoke: smoke/run_smoke.py gnm（含 smoke/run_smoke.py gnm_morph）
     rollback: venv 与权重按 commit 并排存放
   actionmeshv2:
     role: 身体表演层（B类外置研究适配器，非商用含产物，严禁进产品核心）
