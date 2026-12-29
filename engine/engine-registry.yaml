@@ -84,3 +84,20 @@ engines:
       hardware: 强制 Linux + NVIDIA CUDA GPU（sm_70+，CUDA 11.8+，需 nvcc 编译 droid_backends/lietorch 与 xformers）
       blocker_mac: "base/setup.py CUDAExtension -> OSError: CUDA_HOME environment variable is not set"
       update_channel: monitor-only
+  sam2:
+    role: 主体抠像与视频目标隔离共用件（对接 ActionMeshV2 单主体输入与动静分离）
+    status: active-local-mps
+    source: https://github.com/facebookresearch/sam2
+    license: Apache-2.0
+    pinned_version: "2b90b9f"
+    weights_default: sam2.1_hiera_small.pt
+    weights_bytes: 184416285
+    weights_sha256: "6d1aa6f30de5c92224f8172114de081d104bbd23dd9dc5c58996f0cad5dc4d38"
+    hardware: Apple Silicon MPS / CPU / NVIDIA CUDA（SAM2_BUILD_CUDA=0 免编译 CUDA 核，PYTORCH_ENABLE_MPS_FALLBACK=1）
+    install:
+      mac: ~/Tools/sam2/2b90b9f
+    update_channel: semi-auto
+    adapter: adapters/sam2/sam2_adapter.py
+    evaluation_report: adapters/sam2/CANDIDATE.md
+    benchmark_iou: "16帧 Bob 复杂背景动态演员片 mps 6.58s: mean_iou=0.9711, min_iou=0.9586, max_iou=0.9788, mean_dice=0.9853; 直连 actionmesh_adapter prepare 0 告警"
+    rollback: venv 与权重按 commit 并排存放
