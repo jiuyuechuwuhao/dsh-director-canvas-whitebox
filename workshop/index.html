@@ -64,7 +64,15 @@ html,body{margin:0;height:100%;background:var(--desk);color:var(--ink);font:14px
 .stage-name{font:500 13px/1.3 var(--ui-font);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .canvas{background:var(--desk);overflow:auto;display:flex;flex-direction:column;min-width:0}
 .canvas-toolbar{background:var(--chrome);border-bottom:1px solid var(--hair);padding:9px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:10;flex-wrap:wrap;min-width:0}
+.canvas-title-wrap{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
 .canvas-title{font:600 14px/1.35 var(--ui-font);color:var(--ink);min-width:0;overflow-wrap:anywhere}
+.role-tag{display:inline-flex;align-items:center;font:600 11px/1.2 var(--ui-font);padding:3px 8px;border-radius:5px;white-space:nowrap}
+.role-tag.final{background:var(--accent-soft);color:var(--accent)}
+.role-tag.verify{background:var(--warn-soft);color:var(--warn)}
+.role-tag.gate{background:var(--chrome-2);color:var(--ink-2);border:1px solid var(--hair)}
+.verify-banner{background:var(--warn-soft);color:var(--warn);border-bottom:1px solid color-mix(in srgb,var(--warn) 22%,transparent);padding:7px 16px;font:12.5px/1.45 var(--ui-font)}
+.bar-label{font:600 11.5px/1 var(--ui-font);color:var(--muted);margin-right:4px;white-space:nowrap;padding-left:4px}
+.art-group-label{font:600 11.5px/1.3 var(--ui-font);color:var(--muted);padding:4px 0 2px;display:flex;justify-content:space-between;align-items:center}
 .paper-wrap{padding:24px 20px 56px;display:flex;justify-content:center;min-width:0}
 .script-paper{width:100%;max-width:790px;min-height:600px;background:var(--paper);box-shadow:var(--paper-shadow);border-radius:10px;padding:40px 48px 56px;font-family:var(--script-font);color:var(--ink);min-width:0;overflow-wrap:anywhere}
 .empty-studio{max-width:600px;margin:52px auto;padding:34px 32px;background:var(--paper);border:1px solid var(--hair);border-radius:16px;box-shadow:var(--paper-shadow);text-align:center;display:grid;gap:14px;width:calc(100% - 32px)}
@@ -224,18 +232,25 @@ const C = window.MicrodramaCore
 const THEME_KEY = 'microdrama.workshop.theme'
 const IS_LOCAL = location.hostname === 'localhost' || location.hostname === '127.0.0.1'
 
-const VIEW_LIST = [
-  { id: 'script', stage: 'stage-5', file: '完整文学剧本全集.md', title: '完整剧本' },
-  { id: 'synopsis', stage: 'stage-1', file: '故事梗概.md', title: '故事梗概' },
-  { id: 'outline', stage: 'stage-1', file: '分集大纲.md', title: '分集大纲' },
-  { id: 'bios', stage: 'stage-1', file: '人物小传.md', title: '人物小传' },
-  { id: 'rings', stage: 'stage-2', file: '八环叙事结构表.md', title: '八环结构' },
-  { id: 'detail', stage: 'stage-3', file: '细节旅行设计表.md', title: '细节旅行表' },
-  { id: 'neuro', stage: 'stage-4', file: '爽感机制表.md', title: '爽感机制表' },
-  { id: 'review', stage: 'stage-6', file: '审稿核查报告.json', title: '审稿中心' },
-  { id: 'delivery', stage: 'stage-6', file: '导出指纹台账.json', title: '整合交付' },
+const FINAL_VIEWS = [
+  { id: 'script', stage: 'stage-5', file: '完整文学剧本全集.md', title: '完整剧本', role: 'final', roleLabel: '最终产物' },
+  { id: 'synopsis', stage: 'stage-1', file: '故事梗概.md', title: '故事梗概', role: 'final', roleLabel: '最终产物' },
+  { id: 'outline', stage: 'stage-1', file: '分集大纲.md', title: '分集大纲', role: 'final', roleLabel: '最终产物' },
+  { id: 'bios', stage: 'stage-1', file: '人物小传.md', title: '人物小传', role: 'final', roleLabel: '最终产物' },
 ]
+const VERIFY_VIEWS = [
+  { id: 'pacing', stage: 'stage-1', file: '体量配平表.md', title: '体量配平表', short: '环节1 体量配平', role: 'verify', roleLabel: '核验产物' },
+  { id: 'rings', stage: 'stage-2', file: '八环叙事结构表.md', title: '八环叙事结构表', short: '环节2 八环结构', role: 'verify', roleLabel: '核验产物' },
+  { id: 'detail', stage: 'stage-3', file: '细节旅行设计表.md', title: '细节旅行设计表', short: '环节3 细节旅行', role: 'verify', roleLabel: '核验产物' },
+  { id: 'neuro', stage: 'stage-4', file: '爽感机制表.md', title: '爽感机制表', short: '环节4 爽感机制', role: 'verify', roleLabel: '核验产物' },
+]
+const GATE_VIEWS = [
+  { id: 'review', stage: 'stage-6', file: '审稿核查报告.json', title: '审稿中心', role: 'gate', roleLabel: '质量门禁' },
+  { id: 'delivery', stage: 'stage-6', file: '导出指纹台账.json', title: '整合交付', role: 'gate', roleLabel: '质量门禁' },
+]
+const VIEW_LIST = [...FINAL_VIEWS, ...VERIFY_VIEWS, ...GATE_VIEWS]
 const VIEW_MAP = Object.fromEntries(VIEW_LIST.map((v) => [v.id, v]))
+const FINAL_FILE_SET = new Set(FINAL_VIEWS.map((v) => v.file))
 
 const STATUS_META = {
   pending: { label: '未开始', tone: 'muted' },
@@ -292,7 +307,8 @@ async function api(url, opts) {
 
 function renderTabsBar(containerId) {
   const box = document.getElementById(containerId)
-  box.innerHTML = VIEW_LIST.map((v) => {
+  box.setAttribute('aria-label', '最终产物核心四大件')
+  box.innerHTML = `<span class="bar-label">最终产物</span>` + FINAL_VIEWS.map((v) => {
     const selected = v.id === state.activeView
     return `<button class="mode-tab" role="tab" type="button" data-view="${v.id}" aria-selected="${selected}" aria-controls="canvas" tabindex="${selected ? '0' : '-1'}">${v.title}</button>`
   }).join('')
@@ -317,6 +333,13 @@ function renderTabsBar(containerId) {
       }
     }
   })
+}
+
+async function selectView(viewId) {
+  state.activeView = viewId
+  await loadActiveArtifact()
+  closeDrawer()
+  renderAll()
 }
 
 async function boot() {
@@ -570,15 +593,31 @@ function renderAll() {
         </div>
       </div>
       <div class="pane-sec">
-        <div class="pane-title"><span>六环节状态</span><span>${(wf.artifacts || []).length} 件</span></div>
+        <div class="pane-title"><span>核验产物 · 中间材料</span><span>4 项</span></div>
+        <div style="font-size:11.5px;color:var(--muted);margin:-4px 0 8px;line-height:1.45">仅用于检查生成质量与落实情况，随时随环节重跑更新，不作为最终四大件。</div>
         <div style="display:grid;gap:4px">
-          ${C.STAGES.map((s) => {
-            const st = (wf.stageStatus || {})[s.id] || 'pending'
+          ${VERIFY_VIEWS.map((v) => {
+            const st = (wf.stageStatus || {})[v.stage] || 'pending'
             const sm = STATUS_META[st] || STATUS_META.pending
-            const selected = activeStage === s.id
-            return `<button class="stage-row ${selected ? 'selected' : ''}" type="button" onclick="state.activeView='${s.id === 'stage-1' ? 'synopsis' : s.id === 'stage-2' ? 'rings' : s.id === 'stage-3' ? 'detail' : s.id === 'stage-4' ? 'neuro' : s.id === 'stage-5' ? 'script' : 'delivery'}';loadActiveArtifact().then(()=>{closeDrawer();renderAll()})">
-              <span class="stage-meta"><span class="stage-name">环节${s.num} ${esc(s.short)}</span></span>
+            const selected = state.activeView === v.id
+            return `<button class="stage-row ${selected ? 'selected' : ''}" type="button" onclick="selectView('${v.id}')">
+              <span class="stage-meta"><span class="stage-name">${esc(v.short)}</span></span>
               <span class="pill ${sm.tone}">${sm.label}</span>
+            </button>`
+          }).join('')}
+        </div>
+      </div>
+      <div class="pane-sec">
+        <div class="pane-title"><span>审稿与交付</span><span>2 项</span></div>
+        <div style="display:grid;gap:4px">
+          ${GATE_VIEWS.map((g) => {
+            const selected = state.activeView === g.id
+            const badge = g.id === 'delivery' && wf.frozen
+              ? { label: '已冻结只读', tone: 'warn' }
+              : (d.review && d.review.allReady ? { label: '已核验通过', tone: 'ok' } : { label: '待核查', tone: 'muted' })
+            return `<button class="stage-row ${selected ? 'selected' : ''}" type="button" onclick="selectView('${g.id}')">
+              <span class="stage-meta"><span class="stage-name">${esc(g.title)}</span></span>
+              <span class="pill ${badge.tone}">${badge.label}</span>
             </button>`
           }).join('')}
         </div>
@@ -628,7 +667,10 @@ function renderAll() {
 
     canvas.innerHTML = `
       <div class="canvas-toolbar">
-        <span class="canvas-title">${esc(d.input.name)} · ${esc(spec.title)}</span>
+        <div class="canvas-title-wrap">
+          <span class="role-tag ${spec.role}">${esc(spec.roleLabel)}</span>
+          <span class="canvas-title">${esc(d.input.name)} · ${esc(spec.title)}</span>
+        </div>
         <div class="tb-group">
           ${dlUrl && state.activeView !== 'review' && state.activeView !== 'delivery' ? `<a class="btn sm" style="text-decoration:none" href="${dlUrl}">下载当前文件</a>` : ''}
           ${state.activeView === 'review' ? `<button class="btn sm primary" type="button" ${state.busy ? 'disabled' : ''} onclick="runReviewCheck()">执行真实核查</button>` : ''}
@@ -636,6 +678,7 @@ function renderAll() {
           ${state.activeView !== 'review' && state.activeView !== 'delivery' ? `<button class="btn sm primary" type="button" ${state.busy || (d.wf.frozen && spec.stage !== 'stage-6') ? 'disabled' : ''} onclick="runSingleStage('${spec.stage}')">运行本环节</button>` : ''}
         </div>
       </div>
+      ${spec.role === 'verify' ? `<div class="verify-banner">当前查看的是环节中间核验材料，用于检查生成质量与规则落实情况，不作为最终四大件投稿产物；重跑对应环节时会实时更新。</div>` : ''}
       <div class="paper-wrap">
         <article class="script-paper">${bodyHtml}</article>
       </div>
@@ -644,10 +687,20 @@ function renderAll() {
 
   const insp = document.getElementById('inspector')
   if (!d) {
-    insp.innerHTML = `<div class="pane-sec"><div class="pane-title"><span>体量与产物检查</span></div><div style="color:var(--muted);font-size:13px;line-height:1.6">创建或选择真实项目后，在此查看体量预算、磁盘产物清单与执行记录。</div></div>`
+    insp.innerHTML = `<div class="pane-sec"><div class="pane-title"><span>体量与产物检查</span></div><div style="color:var(--muted);font-size:13px;line-height:1.6">创建或选择真实项目后，在此分别查看最终产物四大件与中间核验产物。</div></div>`
   } else {
     const f = d.volume.formula
     const b = d.volume.budget
+    const allArts = d.wf.artifacts || []
+    const finalArts = allArts.filter((a) => FINAL_FILE_SET.has(a.name))
+    const verifyArts = allArts.filter((a) => !FINAL_FILE_SET.has(a.name))
+    const renderArtBtn = (a) => {
+      const isCur = state.activeContent && state.activeContent.stage === a.stage && state.activeContent.name === a.name
+      return `<button class="art-btn ${isCur ? 'active' : ''}" type="button" onclick="openSpecificArtifact('${esc(a.stage)}','${esc(a.name)}')">
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.name)}</span>
+        <span style="font:11px var(--mono);color:var(--muted);flex-shrink:0">${esc(a.sha256.slice(0, 8))}</span>
+      </button>`
+    }
     insp.innerHTML = `
       <div class="pane-sec">
         <div class="pane-title"><span>体量预算</span><span class="pill ok">全剧 ${f.totalMinutes} 分钟</span></div>
@@ -656,14 +709,12 @@ function renderAll() {
         <div class="kv-row"><span>单集参考容量</span><span>${b.scriptTargetChars} 字</span></div>
       </div>
       <div class="pane-sec">
-        <div class="pane-title"><span>磁盘产物</span><span>${(d.wf.artifacts || []).length}</span></div>
-        ${(d.wf.artifacts || []).map((a) => {
-          const isCur = state.activeContent && state.activeContent.stage === a.stage && state.activeContent.name === a.name
-          return `<button class="art-btn ${isCur ? 'active' : ''}" type="button" onclick="openSpecificArtifact('${esc(a.stage)}','${esc(a.name)}')">
-            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.name)}</span>
-            <span style="font:11px var(--mono);color:var(--muted);flex-shrink:0">${esc(a.sha256.slice(0, 8))}</span>
-          </button>`
-        }).join('') || '<div style="font-size:12.5px;color:var(--muted)">尚未生成产物</div>'}
+        <div class="pane-title"><span>最终产物 · 核心四大件</span><span>${finalArts.length} / 4</span></div>
+        ${finalArts.map(renderArtBtn).join('') || '<div style="font-size:12.5px;color:var(--muted)">尚未生成最终四大件</div>'}
+      </div>
+      <div class="pane-sec">
+        <div class="pane-title"><span>核验产物 · 中间材料</span><span>${verifyArts.length} 件</span></div>
+        ${verifyArts.map(renderArtBtn).join('') || '<div style="font-size:12.5px;color:var(--muted)">尚未生成中间核验产物</div>'}
       </div>
       <div class="pane-sec" style="border:none">
         <div class="pane-title"><span>最近执行记录</span></div>
