@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>microdrama · 资产库</title>
+<style>
+:root{
+  --color-paper:oklch(22.2% 0.006 271);
+  --color-paper-2:oklch(27.6% 0.008 264);
+  --color-paper-3:oklch(32% 0.01 261);
+  --color-well:oklch(18.5% 0.008 268);
+  --color-rule:oklch(33.6% 0.0075 264);
+  --color-ink:oklch(93.6% 0.006 258);
+  --color-ink-2:oklch(79% 0.01 253);
+  --color-muted:oklch(70.3% 0.011 248);
+  --color-accent:oklch(65.7% 0.182 262);
+  --color-accent-2:oklch(76% 0.12 262);
+  --color-accent-ink:oklch(18.5% 0.03 268);
+  --color-warn:oklch(76.8% 0.136 80);
+  --font-body:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,sans-serif;
+  --font-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-paper);color:var(--color-ink);font:14px/1.6 var(--font-body);min-height:100vh;display:flex;flex-direction:column}
+header{height:52px;padding:0 24px;background:var(--color-paper-2);border-bottom:1px solid var(--color-rule);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600}
+.brand b{padding:2px 10px;border-radius:4px;background:var(--color-accent);color:var(--color-accent-ink);font:700 12px/1.4 var(--font-mono)}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav a{color:var(--color-ink-2);text-decoration:none;font-size:13px;padding:5px 12px;border-radius:6px;border:1px solid var(--color-rule);background:var(--color-paper-3)}
+nav a:hover{border-color:var(--color-accent-2);color:var(--color-ink)}
+main{width:min(860px,92vw);margin:64px auto;flex:1}
+.card{background:var(--color-paper-2);border:1px solid var(--color-rule);border-radius:10px;padding:28px}
+.badge{display:inline-block;font:12px/1.2 var(--font-mono);padding:4px 10px;border-radius:999px;background:var(--color-well);color:var(--color-warn);border:1px solid var(--color-rule);margin-bottom:12px}
+h1{margin:0 0 10px;font-size:26px}
+p{color:var(--color-ink-2);margin:0 0 16px}
+ul{margin:0;padding:14px 18px 14px 32px;background:var(--color-well);border:1px solid var(--color-rule);border-radius:8px;color:var(--color-muted)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b>microdrama</b><span>资产库</span></div>
+  <nav>
+    <a href="../portal/">总入口</a>
+    <a href="../workshop/">剧作坊</a>
+    <a href="../director/">导演台</a>
+    <a href="../editor/">剪辑台</a>
+  </nav>
+</header>
+<main>
+  <div class="card">
+    <span class="badge">占位页 · 规划建设中</span>
+    <h1>microdrama 资产库</h1>
+    <p>本模块承接剧作坊人物与物件设定以及导演台三维白模资产，后续上线以下能力：</p>
+    <ul>
+      <li>角色定妆资产、三视图与造型参考板索引</li>
+      <li>道具唯一器型与跨集状态闭合档案</li>
+      <li>场景空间参考图与材质白模库</li>
+      <li>跨工具资产指纹校验与导出清单</li>
+    </ul>
+  </div>
+</main>
+</body>
+</html>
