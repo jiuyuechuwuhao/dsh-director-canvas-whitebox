@@ -1,0 +1,74 @@
+{
+  "suite": "microdrama",
+  "domain": "https://microdrama.jiuyuechuwuhao.cloud",
+  "sourceVersion": "1.1.0",
+  "bundleSha256": "53ec212a648ffc2b54ed92a20810bcc7fc2ac3c3a5b51f5530e0c07f2380915d",
+  "routes": [
+    "/portal/",
+    "/workshop/",
+    "/director/",
+    "/assets/",
+    "/editor/"
+  ],
+  "volumePresets": [
+    {
+      "durationSeconds": 180,
+      "perEpisodeMinutes": 3,
+      "episodeRange": [
+        30,
+        40
+      ],
+      "rangeLabel": "3分钟×30–40集"
+    },
+    {
+      "durationSeconds": 300,
+      "perEpisodeMinutes": 5,
+      "episodeRange": [
+        18,
+        24
+      ],
+      "rangeLabel": "5分钟×18–24集"
+    },
+    {
+      "durationSeconds": 360,
+      "perEpisodeMinutes": 6,
+      "episodeRange": [
+        15,
+        20
+      ],
+      "rangeLabel": "6分钟×15–20集"
+    },
+    {
+      "durationSeconds": 600,
+      "perEpisodeMinutes": 10,
+      "episodeRange": [
+        9,
+        12
+      ],
+      "rangeLabel": "10分钟×9–12集"
+    }
+  ],
+  "sources": [
+    {
+      "name": "SKILL.md",
+      "bytes": 14219,
+      "sha256": "6e3d959d48d898c97d18eae1b7cff59616b0da19a2ccac4d30c6568cbb9a8313"
+    },
+    {
+      "name": "screenplay-formatter.cjs",
+      "bytes": 37598,
+      "sha256": "66010eb318f0daa7c07810f09ea439536efa81855231a7ae33eb1fb135f3565a"
+    },
+    {
+      "name": "deliverable-assembler.cjs",
+      "bytes": 21792,
+      "sha256": "9d433eed00d03ae56f1194ad83e6e74000eea105437e873a2717ba2991542066"
+    },
+    {
+      "name": "duration-volume-budget.cjs",
+      "bytes": 17292,
+      "sha256": "3e8f574c81e604c46fb27c96fbcba2833aabfc52eaecbb07f957d7e3067ee4c2"
+    }
+  ],
+  "generatedAt": "2026-12-31T02:04:22.864Z"
+}
