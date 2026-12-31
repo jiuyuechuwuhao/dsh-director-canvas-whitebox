@@ -2,7 +2,7 @@
   "suite": "microdrama",
   "domain": "https://microdrama.jiuyuechuwuhao.cloud",
   "sourceVersion": "1.1.0",
-  "bundleSha256": "922643ef08f84e59a30e7559f0ef2af77752eaa4f47574dfafbbf073819dfcae",
+  "bundleSha256": "e4ecc739da0d3dc40de438d52d173e08eaf917987b1bf220c257f3ce326cea93",
   "routes": [
     "/portal/",
     "/workshop/",
@@ -68,7 +68,12 @@
       "name": "duration-volume-budget.cjs",
       "bytes": 17292,
       "sha256": "3e8f574c81e604c46fb27c96fbcba2833aabfc52eaecbb07f957d7e3067ee4c2"
+    },
+    {
+      "name": "shared-core.js",
+      "bytes": 12434,
+      "sha256": "ea457230467096bdff4041483fbfe5fa4c00de89c231ce016f352c57ec371ecb"
     }
   ],
-  "generatedAt": "2026-12-31T02:16:09.115Z"
+  "generatedAt": "2026-12-31T02:44:39.135Z"
 }

@@ -3,220 +3,216 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="microdrama 剧作坊专业编剧工作室：三栏剧本纸面编辑、八环故事板、无对白层分集大纲、三维人物档案、八席审稿与实时格式检查。">
-<meta property="og:title" content="microdrama 剧作坊">
-<meta property="og:description" content="面向微短剧与赛事创作的纯静态专业编剧工作室。">
-<meta property="og:type" content="website">
+<meta name="description" content="microdrama 剧作坊工作台：空项目起步，真实接通五环节加整合交付，产出故事梗概、分集大纲、人物小传、完整剧本及八环、细节旅行、爽感机制三张设计表。">
 <link rel="icon" href="data:,">
-<title>microdrama · 剧作坊</title>
+<title>microdrama · 剧作坊工作台</title>
 <style>
 :root{
-  --desk:#edf0f4;
-  --chrome:#ffffff;
-  --chrome-2:#f6f7f9;
-  --paper:#ffffff;
-  --hair:#e2e6ee;
-  --ink:#1a2130;
-  --ink-2:#445066;
-  --muted:#69758a;
-  --accent:#2457d6;
-  --accent-soft:#edf2ff;
-  --accent-ink:#ffffff;
-  --scene-bg:#f3f5fa;
-  --ok:#0f7b52;
-  --ok-soft:#e8f7f0;
-  --warn:#a16207;
-  --warn-soft:#fef6e6;
-  --error:#b42318;
-  --error-soft:#feeceb;
-  --paper-shadow:0 1px 3px rgba(15,23,42,.06),0 8px 28px rgba(15,23,42,.06);
+  --desk:#eef1f5;--chrome:#ffffff;--chrome-2:#f6f8fb;--paper:#ffffff;--hair:#dfe4ec;
+  --ink:#1a2130;--ink-2:#445066;--muted:#647084;--accent:#2457d6;--accent-soft:#edf2ff;--accent-ink:#ffffff;
+  --scene-bg:#f3f6fb;--ok:#0f7b52;--ok-soft:#e8f7f0;--warn:#9a5b08;--warn-soft:#fef5e6;--error:#b42318;--error-soft:#feeceb;
+  --paper-shadow:0 1px 3px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.06);
   --ui-font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,sans-serif;
   --script-font:"Songti SC","STSong","Noto Serif CJK SC","Courier New",Georgia,serif;
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 }
 [data-theme="dark"]{
-  --desk:#12151c;
-  --chrome:#191d26;
-  --chrome-2:#212632;
-  --paper:#1f2430;
-  --hair:#2c3342;
-  --ink:#e8edf5;
-  --ink-2:#b6c0d1;
-  --muted:#8792a6;
-  --accent:#5b8cff;
-  --accent-soft:#1e2c50;
-  --accent-ink:#0f172a;
-  --scene-bg:#252c3b;
-  --ok:#34d399;
-  --ok-soft:#123025;
-  --warn:#fbbf24;
-  --warn-soft:#352811;
-  --error:#f87171;
-  --error-soft:#3a1b1f;
+  --desk:#12151c;--chrome:#191d26;--chrome-2:#212632;--paper:#1e232f;--hair:#2c3342;
+  --ink:#e8edf5;--ink-2:#b6c0d1;--muted:#8a96aa;--accent:#5b8cff;--accent-soft:#1e2c50;--accent-ink:#0f172a;
+  --scene-bg:#252c3b;--ok:#34d399;--ok-soft:#123025;--warn:#fbbf24;--warn-soft:#352811;--error:#f87171;--error-soft:#3a1b1f;
   --paper-shadow:0 2px 16px rgba(0,0,0,.38);
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--desk);color:var(--ink);font:13px/1.5 var(--ui-font);overflow:hidden}
-.studio{display:grid;grid-template-rows:48px minmax(0,1fr) 28px;height:100vh;width:100vw}
-
-/* 顶部工作台栏 */
-.topbar{background:var(--chrome);border-bottom:1px solid var(--hair);display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:12px;z-index:30}
-.tb-group{display:flex;align-items:center;gap:8px;min-width:0}
-.brand{display:flex;align-items:center;gap:7px;font-weight:600;white-space:nowrap}
-.brand b{background:var(--accent);color:var(--accent-ink);font:700 11px/1.2 var(--mono);padding:3px 7px;border-radius:4px;letter-spacing:.03em}
-.proj-sel{height:30px;border:1px solid var(--hair);background:var(--chrome-2);color:var(--ink);border-radius:6px;padding:0 8px;font:500 12.5px var(--ui-font);max-width:170px}
-.mode-tabs{display:flex;align-items:center;gap:2px;background:var(--chrome-2);padding:3px;border-radius:7px;border:1px solid var(--hair);overflow-x:auto}
-.mode-tab{border:none;background:transparent;color:var(--ink-2);padding:5px 11px;border-radius:5px;font:500 12.5px/1.2 var(--ui-font);cursor:pointer;white-space:nowrap}
+html,body{margin:0;height:100%;background:var(--desk);color:var(--ink);font:14px/1.55 var(--ui-font);overflow:hidden}
+.studio{display:grid;grid-template-rows:52px minmax(0,1fr) 30px;height:100vh;width:100vw;overflow:hidden}
+.topbar{background:var(--chrome);border-bottom:1px solid var(--hair);display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:10px;z-index:30;min-width:0}
+.tb-group{display:flex;align-items:center;gap:8px;min-width:0;flex-shrink:0}
+.tb-center{display:flex;align-items:center;min-width:0;flex:1;justify-content:center}
+.brand{display:flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap}
+.brand b{background:var(--accent);color:var(--accent-ink);font:700 11.5px/1.2 var(--mono);padding:3px 7px;border-radius:5px;letter-spacing:.02em}
+.proj-sel{height:32px;border:1px solid var(--hair);background:var(--chrome-2);color:var(--ink);border-radius:7px;padding:0 8px;font:500 13px var(--ui-font);max-width:170px;min-width:0}
+.mode-tabs{display:flex;align-items:center;gap:2px;background:var(--chrome-2);padding:3px;border-radius:8px;border:1px solid var(--hair);overflow-x:auto;max-width:100%;scrollbar-width:none}
+.mode-tabs::-webkit-scrollbar{display:none}
+.mode-tab{border:none;background:transparent;color:var(--ink-2);padding:5px 9px;border-radius:6px;font:500 12.5px/1.25 var(--ui-font);cursor:pointer;white-space:nowrap;flex-shrink:0}
 .mode-tab:hover{color:var(--ink)}
 .mode-tab[aria-selected="true"]{background:var(--chrome);color:var(--accent);font-weight:600;box-shadow:0 1px 2px rgba(15,23,42,.08)}
-.icon-btn,.btn{height:30px;padding:0 10px;border:1px solid var(--hair);background:var(--chrome);color:var(--ink-2);border-radius:6px;font:500 12px/1 var(--ui-font);cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.icon-btn,.btn{height:32px;padding:0 11px;border:1px solid var(--hair);background:var(--chrome);color:var(--ink-2);border-radius:7px;font:500 12.5px/1 var(--ui-font);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;flex-shrink:0}
 .icon-btn:hover,.btn:hover{background:var(--chrome-2);color:var(--ink)}
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
-.btn.primary:hover{filter:brightness(1.06)}
-.btn.sm{height:26px;padding:0 8px;font-size:11.5px}
-.sync-pill{font:11px/1.2 var(--mono);color:var(--muted);padding:4px 8px;border-radius:999px;background:var(--chrome-2);border:1px solid var(--hair);white-space:nowrap}
-.demo-badge{font:600 10.5px/1.2 var(--mono);padding:2px 6px;border-radius:4px;background:var(--warn-soft);color:var(--warn)}
-
-/* 主三栏 */
-.workspace{display:grid;grid-template-columns:252px minmax(0,1fr) 292px;min-height:0;overflow:hidden}
-.workspace.hide-left{grid-template-columns:0 minmax(0,1fr) 292px}
-.workspace.hide-right{grid-template-columns:252px minmax(0,1fr) 0}
-.workspace.hide-both{grid-template-columns:0 minmax(0,1fr) 0}
+.btn.primary:hover{filter:brightness(1.06);color:var(--accent-ink);background:var(--accent)}
+.btn.danger{color:var(--error);border-color:color-mix(in srgb,var(--error) 35%,var(--hair))}
+.btn.sm{height:28px;padding:0 9px;font-size:12px}
+.btn:disabled{opacity:.48;cursor:not-allowed;filter:none}
+.mobile-menu-btn{display:none}
+.icon-btn:focus-visible,.btn:focus-visible,.mode-tab:focus-visible,.tree-item:focus-visible,.proj-sel:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.env-pill{font:500 12px/1.2 var(--ui-font);color:var(--muted);padding:5px 9px;border-radius:999px;background:var(--chrome-2);border:1px solid var(--hair);white-space:nowrap}
+.env-pill.online{color:var(--ok);background:var(--ok-soft);border-color:transparent}
+.env-pill.offline{color:var(--warn);background:var(--warn-soft);border-color:transparent}
+.workspace{display:grid;grid-template-columns:252px minmax(0,1fr) 292px;min-height:0;overflow:hidden;position:relative}
 .binder{background:var(--chrome);border-right:1px solid var(--hair);overflow-y:auto;display:flex;flex-direction:column;min-width:0}
 .inspector{background:var(--chrome);border-left:1px solid var(--hair);overflow-y:auto;display:flex;flex-direction:column;min-width:0}
-.hide-left .binder,.hide-right .inspector,.hide-both .binder,.hide-both .inspector{display:none}
-.pane-sec{padding:12px 12px 10px;border-bottom:1px solid var(--hair)}
-.pane-title{font:600 11px/1.2 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.tree-item{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;border:none;background:transparent;color:var(--ink-2);padding:6px 8px;border-radius:6px;cursor:pointer;font:12.5px/1.3 var(--ui-font);text-align:left}
+.pane-sec{padding:13px 14px;border-bottom:1px solid var(--hair);min-width:0}
+.pane-title{font:600 12px/1.3 var(--ui-font);color:var(--muted);display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;gap:6px}
+.tree-item{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:1px solid transparent;background:transparent;color:var(--ink-2);padding:7px 9px;border-radius:7px;cursor:pointer;font:13px/1.35 var(--ui-font);text-align:left;min-width:0}
+.tree-item span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .tree-item:hover{background:var(--chrome-2);color:var(--ink)}
-.tree-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
-.dot{width:7px;height:7px;border-radius:50%;flex:none}
-.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.error{background:var(--error)}.dot.muted{background:var(--muted)}
-.scene-nav-item{display:block;width:100%;border:none;background:transparent;color:var(--ink-2);padding:5px 8px;border-radius:5px;cursor:pointer;font:12px/1.35 var(--ui-font);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.scene-nav-item:hover{background:var(--chrome-2);color:var(--ink)}
-
-/* 中央画布：剧本纸张 */
+.tree-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600;border-color:color-mix(in srgb,var(--accent) 25%,transparent)}
+.stage-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding:7px 8px;border-radius:7px;border:1px solid transparent;cursor:pointer;background:transparent;width:100%;text-align:left}
+.stage-row:hover{background:var(--chrome-2)}
+.stage-row.selected{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 32%,transparent)}
+.stage-meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.stage-name{font:500 13px/1.3 var(--ui-font);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .canvas{background:var(--desk);overflow:auto;display:flex;flex-direction:column;min-width:0}
-.canvas-toolbar{background:var(--chrome);border-bottom:1px solid var(--hair);padding:7px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:10;flex-wrap:wrap}
-.paper-wrap{padding:28px 24px 64px;display:flex;justify-content:center}
-.script-paper{width:100%;max-width:790px;min-height:860px;background:var(--paper);box-shadow:var(--paper-shadow);border-radius:3px;padding:56px 68px 72px;font-family:var(--script-font);color:var(--ink)}
-.sp-ep-title{text-align:center;font-size:22px;font-weight:700;letter-spacing:.08em;margin:0 0 6px}
-.sp-ep-sub{text-align:center;font:12px/1.4 var(--mono);color:var(--muted);margin:0 0 32px;padding-bottom:16px;border-bottom:1px solid var(--hair)}
-.sp-scene-head{background:var(--scene-bg);border-left:3px solid var(--accent);padding:6px 12px;margin:26px 0 12px;font:700 14.5px/1.4 var(--ui-font);border-radius:0 4px 4px 0;scroll-margin-top:70px}
-.sp-action{font-size:15.5px;line-height:1.9;margin:0 0 10px;text-align:justify}
-.sp-dialogue{margin:10px 0 14px 16%;max-width:72%}
-.sp-speaker{font:700 13.5px/1.4 var(--ui-font);color:var(--ink);margin-bottom:2px;letter-spacing:.04em}
-.sp-speech{font-size:15.5px;line-height:1.85;color:var(--ink);margin:0}
-.script-editor{width:100%;min-height:700px;border:none;outline:none;resize:vertical;background:transparent;color:var(--ink);font:14.5px/1.9 var(--mono)}
-
-/* 右侧检查器标签 */
-.insp-tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--hair);background:var(--chrome-2)}
-.insp-tab{border:none;background:transparent;color:var(--muted);padding:9px 4px;font:500 12px/1.2 var(--ui-font);cursor:pointer;border-bottom:2px solid transparent}
-.insp-tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent);background:var(--chrome);font-weight:600}
-.insp-body{padding:14px;display:grid;gap:12px}
-.kv-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px dashed var(--hair);font-size:12.5px}
+.canvas-toolbar{background:var(--chrome);border-bottom:1px solid var(--hair);padding:9px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:10;flex-wrap:wrap;min-width:0}
+.canvas-title{font:600 14px/1.35 var(--ui-font);color:var(--ink);min-width:0;overflow-wrap:anywhere}
+.paper-wrap{padding:24px 20px 56px;display:flex;justify-content:center;min-width:0}
+.script-paper{width:100%;max-width:790px;min-height:600px;background:var(--paper);box-shadow:var(--paper-shadow);border-radius:10px;padding:40px 48px 56px;font-family:var(--script-font);color:var(--ink);min-width:0;overflow-wrap:anywhere}
+.empty-studio{max-width:600px;margin:52px auto;padding:34px 32px;background:var(--paper);border:1px solid var(--hair);border-radius:16px;box-shadow:var(--paper-shadow);text-align:center;display:grid;gap:14px;width:calc(100% - 32px)}
+.empty-studio h1{margin:0;font-size:21px;font-weight:600;line-height:1.35}
+.empty-studio p{margin:0;color:var(--ink-2);font-size:14px;line-height:1.7}
+.stat-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:left;margin-top:4px}
+.stat-box{background:var(--chrome-2);border-radius:10px;padding:12px 14px}
+.stat-box .k{font-size:12px;color:var(--muted)}
+.stat-box .v{font-size:18px;font-weight:600;color:var(--ink);margin-top:2px}
+.sp-ep-title{text-align:center;font-size:20px;font-weight:700;margin:0 0 18px}
+.sp-scene-head{background:var(--scene-bg);border-left:3px solid var(--accent);padding:7px 12px;margin:20px 0 10px;font:700 14px/1.45 var(--ui-font);border-radius:0 6px 6px 0}
+.sp-action{font-size:15px;line-height:1.9;margin:0 0 10px}
+.sp-dialogue{margin:8px 0 12px 12%;max-width:82%}
+.sp-speaker{font:700 13.5px/1.4 var(--ui-font)}
+.sp-speech{font-size:15px;line-height:1.85;margin:0}
+.md-view{font:14.5px/1.85 var(--script-font);color:var(--ink);display:grid;gap:10px}
+.md-view h1{font:700 20px/1.35 var(--ui-font);margin:0 0 4px}
+.md-view h2{font:600 16px/1.4 var(--ui-font);margin:10px 0 2px;color:var(--ink)}
+.md-view p{margin:0}
+.md-table-wrap{overflow-x:auto;border:1px solid var(--hair);border-radius:8px;margin:4px 0}
+.md-table{width:100%;border-collapse:collapse;font:13px/1.55 var(--ui-font)}
+.md-table th,.md-table td{padding:8px 10px;border-bottom:1px solid var(--hair);text-align:left;vertical-align:top}
+.md-table th{background:var(--chrome-2);font-weight:600;color:var(--ink-2)}
+.md-table tr:last-child td{border-bottom:none}
+.check-grid{display:grid;gap:10px;font-family:var(--ui-font)}
+.check-card{border:1px solid var(--hair);border-radius:10px;padding:12px 14px;display:grid;gap:6px;background:var(--chrome)}
+.check-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.check-head strong{font-size:14px}
+.kv-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px dashed var(--hair);font-size:13px;gap:8px;min-width:0}
 .kv-row:last-child{border-bottom:none}
-.pill{display:inline-flex;align-items:center;gap:4px;font:600 11px/1.2 var(--ui-font);padding:3px 7px;border-radius:999px}
+.kv-row span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.art-btn{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;border:none;background:transparent;padding:7px 6px;border-radius:6px;cursor:pointer;font:12.5px/1.3 var(--ui-font);color:var(--ink);text-align:left;min-width:0}
+.art-btn:hover{background:var(--chrome-2)}
+.art-btn.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.pill{display:inline-flex;align-items:center;font:600 11.5px/1.2 var(--ui-font);padding:3px 8px;border-radius:999px;white-space:nowrap;flex-shrink:0}
 .pill.ok{background:var(--ok-soft);color:var(--ok)}
 .pill.warn{background:var(--warn-soft);color:var(--warn)}
 .pill.error{background:var(--error-soft);color:var(--error)}
 .pill.muted{background:var(--chrome-2);color:var(--muted)}
-.stash-card{background:var(--chrome-2);border:1px solid var(--hair);border-radius:6px;padding:8px 10px;font-size:12px;display:grid;gap:6px}
-.field{display:grid;gap:4px;font-size:12px;color:var(--ink-2)}
-input,select,textarea{border:1px solid var(--hair);background:var(--chrome-2);color:var(--ink);border-radius:6px;padding:6px 8px;font:12.5px/1.45 var(--ui-font);width:100%}
-
-/* 其他专业视图：故事板 / 大纲 / 人物 / 审稿 / 交付 / 档案 */
-.view-pad{padding:24px 28px 60px;max-width:1280px;width:100%;margin:0 auto;display:grid;gap:18px}
-.board-scroll{display:flex;gap:12px;overflow-x:auto;padding:24px;min-height:calc(100vh - 130px);align-items:flex-start}
-.board-col{flex:0 0 240px;background:var(--chrome);border:1px solid var(--hair);border-radius:8px;padding:10px;display:grid;gap:8px}
-.board-col-head{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:600;padding:2px 4px}
-.beat-card{background:var(--chrome-2);border:1px solid var(--hair);border-left:3px solid var(--accent);border-radius:6px;padding:10px;font-size:12.5px;cursor:pointer;display:grid;gap:5px}
-.beat-card:hover{border-color:var(--accent)}
-.card{background:var(--chrome);border:1px solid var(--hair);border-radius:8px;padding:16px 18px}
-.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-pre{margin:0;padding:10px;background:var(--chrome-2);border:1px solid var(--hair);border-radius:6px;font:11.5px/1.45 var(--mono);overflow:auto;white-space:pre-wrap;word-break:break-word;max-height:220px}
-
-/* 底部极细状态栏 */
-.statusbar{background:var(--chrome);border-top:1px solid var(--hair);padding:0 14px;display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--muted);gap:12px}
+.field{display:grid;gap:4px;font-size:12.5px;color:var(--ink-2)}
+.field .req{color:var(--error);margin-left:2px}
+.field-err{font-size:12px;color:var(--error);min-height:16px}
+input,select,textarea{border:1px solid var(--hair);background:var(--chrome-2);color:var(--ink);border-radius:7px;padding:7px 9px;font:13.5px/1.45 var(--ui-font);width:100%;min-width:0}
+.summary-bar{background:var(--chrome-2);border-radius:8px;padding:9px 12px;font-size:12.5px;color:var(--ink-2);line-height:1.5}
+pre{margin:0;padding:12px;background:var(--chrome-2);border:1px solid var(--hair);border-radius:8px;font:12px/1.5 var(--mono);overflow:auto;white-space:pre-wrap;word-break:break-word;max-height:480px}
+.statusbar{background:var(--chrome);border-top:1px solid var(--hair);padding:0 14px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);gap:10px;min-width:0}
 .statusbar a{color:var(--muted);text-decoration:none}
 .statusbar a:hover{color:var(--accent)}
-.sb-links{display:flex;gap:12px;align-items:center}
-
-dialog{border:1px solid var(--hair);border-radius:10px;background:var(--chrome);color:var(--ink);padding:20px;width:min(520px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.22)}
-dialog::backdrop{background:rgba(15,23,42,.38)}
-.toast{position:fixed;right:18px;bottom:38px;background:var(--ink);color:var(--chrome);padding:8px 14px;border-radius:6px;font-size:12.5px;z-index:90}
+.sb-links{display:flex;gap:12px;overflow:hidden;white-space:nowrap}
+dialog{border:1px solid var(--hair);border-radius:14px;background:var(--chrome);color:var(--ink);padding:20px;width:min(560px,94vw);max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.22)}
+dialog::backdrop{background:rgba(15,23,42,.4)}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.toast{position:fixed;right:16px;bottom:40px;background:var(--ink);color:var(--chrome);padding:9px 14px;border-radius:8px;font-size:13px;z-index:90;max-width:calc(100vw - 32px)}
 .hidden{display:none!important}
-
-.icon-btn:focus-visible,.btn:focus-visible,.mode-tab:focus-visible,.tree-item:focus-visible,.scene-nav-item:focus-visible,.insp-tab:focus-visible,.proj-sel:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}
-@media(max-width:980px){
-  .workspace{grid-template-columns:minmax(0,1fr)!important}
-  .binder,.inspector{display:none!important}
-  .script-paper{padding:28px 22px 48px}
-  .sp-dialogue{margin-left:8%;max-width:88%}
-  .grid-2,.grid-3{grid-template-columns:1fr}
-  .sync-pill{display:none}
+.drawer-mask{display:none}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media(max-width:1100px){
+  .workspace{grid-template-columns:236px minmax(0,1fr)}
+  .inspector{display:none}
 }
+@media(max-width:860px){
+  .studio{grid-template-rows:52px auto minmax(0,1fr) 30px}
+  .topbar{padding:0 8px;gap:4px}
+  .tb-group{gap:5px}
+  .brand{display:none}
+  .mobile-menu-btn{display:inline-flex;padding:0 8px}
+  .tb-center{display:none}
+  .env-pill{display:none}
+  .proj-sel{max-width:128px;font-size:12.5px;padding:0 6px}
+  .icon-btn,.btn{padding:0 8px;font-size:12px}
+  .mobile-tabs-bar{display:flex!important;background:var(--chrome);border-bottom:1px solid var(--hair);padding:6px 10px;overflow-x:auto;gap:4px;scrollbar-width:none}
+  .mobile-tabs-bar::-webkit-scrollbar{display:none}
+  .workspace{grid-template-columns:minmax(0,1fr)!important}
+  .binder{position:fixed;left:0;top:52px;bottom:30px;width:276px;max-width:86vw;z-index:60;transform:translateX(-100%);transition:transform .2s ease;box-shadow:0 8px 30px rgba(0,0,0,.2)}
+  .binder.open{transform:translateX(0)}
+  .drawer-mask.open{display:block;position:fixed;inset:52px 0 30px 0;background:rgba(15,23,42,.35);z-index:55}
+  .paper-wrap{padding:14px 12px 44px}
+  .script-paper{padding:22px 18px 36px;min-height:420px}
+  .sp-dialogue{margin:8px 0 12px 6%;max-width:92%}
+  .empty-studio{margin:24px auto;padding:24px 18px}
+  .grid-2{grid-template-columns:1fr}
+  .sb-links{gap:8px;font-size:11.5px}
+  #sbRight{display:none}
+}
+.mobile-tabs-bar{display:none}
 </style>
 </head>
 <body>
 <div class="studio">
   <header class="topbar">
     <div class="tb-group">
-      <button class="icon-btn" id="toggleLeft" aria-expanded="true" aria-label="切换左侧目录栏">目录</button>
+      <button class="icon-btn mobile-menu-btn" id="menuBtn" aria-label="展开项目与环节菜单" aria-expanded="false">菜单</button>
       <div class="brand"><b>microdrama</b></div>
-      <select class="proj-sel" id="projSel" aria-label="切换项目"></select>
+      <select class="proj-sel" id="projSel" aria-label="切换真实项目"></select>
     </div>
-
-    <div class="mode-tabs" role="tablist" aria-label="工作台视图">
-      <button class="mode-tab" data-view="script" aria-selected="true">剧本</button>
-      <button class="mode-tab" data-view="board" aria-selected="false">故事板</button>
-      <button class="mode-tab" data-view="outline" aria-selected="false">大纲</button>
-      <button class="mode-tab" data-view="cast" aria-selected="false">人物</button>
-      <button class="mode-tab" data-view="review" aria-selected="false">审稿</button>
-      <button class="mode-tab" data-view="delivery" aria-selected="false">交付</button>
-      <button class="mode-tab" data-view="archive" aria-selected="false">档案</button>
+    <div class="tb-center">
+      <div class="mode-tabs" role="tablist" aria-label="核心产物与核验视图" id="desktopTabs"></div>
     </div>
-
     <div class="tb-group">
-      <span class="sync-pill" id="connPill">纯静态预览</span>
-      <button class="icon-btn" id="themeBtn" aria-label="切换浅色或深色主题">深色</button>
-      <button class="icon-btn" id="toggleRight" aria-expanded="true" aria-label="切换右侧检查器">检查器</button>
-      <button class="btn primary" id="newProjBtn">新建</button>
+      <span class="env-pill" id="connPill" title="正在检测本地执行服务">检测中</span>
+      <button class="icon-btn" id="themeBtn" aria-label="切换深浅色主题">深色</button>
+      <button class="btn primary" id="newProjBtn">新建项目</button>
     </div>
   </header>
 
-  <div class="workspace" id="wsGrid">
-    <aside class="binder" id="binder"></aside>
-    <main class="canvas" id="canvas"></main>
-    <aside class="inspector" id="inspector"></aside>
+  <nav class="mobile-tabs-bar" role="tablist" aria-label="核心视图切换" id="mobileTabs"></nav>
+
+  <div class="workspace">
+    <div class="drawer-mask" id="drawerMask"></div>
+    <aside class="binder" id="binder" aria-label="项目与环节面板"></aside>
+    <main class="canvas" id="canvas" role="tabpanel" aria-live="polite"></main>
+    <aside class="inspector" id="inspector" aria-label="体量与磁盘产物检查器"></aside>
   </div>
 
   <footer class="statusbar">
-    <div class="sb-links">
-      <a href="../portal/">总入口</a>
-      <a href="../director/">导演台</a>
-      <a href="../assets/">资产库</a>
-      <a href="../editor/">剪辑台</a>
+    <div class="sb-links" aria-label="套件应用">
+      <a href="../portal/">总入口 ↗</a>
+      <a href="../director/">导演台 ↗</a>
+      <a href="../assets/">资产库 ↗</a>
+      <a href="../editor/">剪辑台 ↗</a>
     </div>
-    <span id="sbRight">纯静态浏览器端运行 · 零稿件上传</span>
+    <span id="sbRight">打开为空项目，无演示数据</span>
   </footer>
 </div>
 
-<dialog id="newProjDlg" aria-label="新建剧本">
-  <h3 style="margin:0 0 12px;font-size:16px">新建剧本项目</h3>
+<dialog id="newProjDlg" aria-label="新建真实剧本项目">
+  <h3 style="margin:0 0 12px;font-size:17px">新建真实剧本项目</h3>
   <div style="display:grid;gap:10px">
-    <label class="field">剧名<input id="npName" placeholder="如：北站雨夜"></label>
-    <label class="field">题材<input id="npGenre" value="现代剧情"></label>
+    <label class="field"><span>剧名<span class="req">*</span></span><input id="npName" placeholder="填写正式剧名"><span class="field-err" id="errName"></span></label>
     <div class="grid-2">
-      <label class="field">集数<input id="npEp" type="number" min="1" value="15"></label>
-      <label class="field">单集秒数<input id="npDur" type="number" min="30" step="30" value="360"></label>
+      <label class="field"><span>题材</span><input id="npGenre" placeholder="如：悬疑、科幻、现代剧情"></label>
+      <label class="field"><span>核心物件</span><input id="npProp" placeholder="贯穿全剧的关键物件"></label>
     </div>
+    <div class="grid-2">
+      <label class="field"><span>主角姓名</span><input id="npLead" placeholder="主角"></label>
+      <label class="field"><span>同伴姓名</span><input id="npPartner" placeholder="同伴"></label>
+    </div>
+    <label class="field"><span>对手姓名</span><input id="npRival" placeholder="核心阻力人物"></label>
+    <div class="grid-2">
+      <label class="field"><span>集数</span><input id="npEp" type="number" min="1" max="60" value="12"></label>
+      <label class="field"><span>单集秒数</span><input id="npDur" type="number" min="30" max="1200" step="30" value="300"></label>
+    </div>
+    <label class="field"><span>一句话故事梗概<span class="req">*</span></span><textarea id="npLogline" style="min-height:68px" placeholder="说明主角、目标、阻力与代价"></textarea><span class="field-err" id="errLogline"></span></label>
+    <div class="summary-bar" id="npSummary">体量预览：填写集数与单集秒数后自动计算。</div>
   </div>
   <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
-    <button class="btn" id="npCancel">取消</button>
-    <button class="btn primary" id="npCreate">创建</button>
+    <button class="btn" id="npCancel" type="button">取消</button>
+    <button class="btn primary" id="npCreate" type="button" disabled>创建空项目</button>
   </div>
 </dialog>
 
@@ -225,483 +221,532 @@ dialog::backdrop{background:rgba(15,23,42,.38)}
 <script src="./shared-core.js"></script>
 <script>
 const C = window.MicrodramaCore
-const STORE_KEY = 'microdrama.studio.projects.v2'
-const STASH_KEY = 'microdrama.studio.stash.v2'
 const THEME_KEY = 'microdrama.workshop.theme'
+const IS_LOCAL = location.hostname === 'localhost' || location.hostname === '127.0.0.1'
 
-const DEMO_SCRIPT_EP1 = `1、戈壁驻地班组院，日，外
-铁皮院门半开，风卷着一层细沙贴地皮爬。老魏蹲在院子当中，拿一块浸了机油的旧布擦那辆骑了十一年的旧摩托，车漆磨得见了铁皮。
-小梁倚着门框啃冷馍，手机屏幕亮着一份答辩通知，倒计时七天。
-小梁：师傅，答辩要是没一手实测案例，评委头一句就得问我数据哪来的。
-老魏：库里缺，塔上就有。
-老魏把布折叠收进工具箱，转身往值班室走。
+const VIEW_LIST = [
+  { id: 'script', stage: 'stage-5', file: '完整文学剧本全集.md', title: '完整剧本' },
+  { id: 'synopsis', stage: 'stage-1', file: '故事梗概.md', title: '故事梗概' },
+  { id: 'outline', stage: 'stage-1', file: '分集大纲.md', title: '分集大纲' },
+  { id: 'bios', stage: 'stage-1', file: '人物小传.md', title: '人物小传' },
+  { id: 'rings', stage: 'stage-2', file: '八环叙事结构表.md', title: '八环结构' },
+  { id: 'detail', stage: 'stage-3', file: '细节旅行设计表.md', title: '细节旅行表' },
+  { id: 'neuro', stage: 'stage-4', file: '爽感机制表.md', title: '爽感机制表' },
+  { id: 'review', stage: 'stage-6', file: '审稿核查报告.json', title: '审稿中心' },
+  { id: 'delivery', stage: 'stage-6', file: '导出指纹台账.json', title: '整合交付' },
+]
+const VIEW_MAP = Object.fromEntries(VIEW_LIST.map((v) => [v.id, v]))
 
-2、耐张塔检修平台，日，外
-风声压过金属鸣响。小梁半跪在平台边，双手捧着红外热像仪对准第七号耐张段线夹。屏幕左上角跳出异常高温读数。
-小梁：比相邻相位高了三十一度，师傅。
-老魏伸手接过热像仪，用袖口擦干镜面浮灰，重新对准同一测点停了三息。
-老魏：截图留档，把定位照一起存进你的盘里。
-小梁：现在就发给处里？
-老魏：等下塔先复核一遍，数据不哄人。
-
-3、班组值班室，夜，内
-窗外沙枣树叶拍着铁皮窗框。台灯下摊着一份退休安全评定表。小梁敲击键盘起草异常报告，老魏把评定表反扣压进抽屉底层。
-手机震动，调度短信弹出：明晨大风橙色预警，请重新核定巡检排班。
-小梁抬头看向抽屉，没说话，按下保存键。`
-
-const DEMO_SCRIPT_EP2 = `1、调度会议室，日，内
-投影幕上停着第七号耐张段红外截图。郑处长翻完两页纸，合上文件夹。
-郑处长：按常规误差口径处理，明早大风预警，先把停电申请压下来。
-老魏把热像仪原始记录卡推到桌心。
-老魏：原片在这里，同一测点复测两次，高出三十一度。
-会议室一瞬安静，窗外风声撞得百叶窗轻响。`
-
-const DEMO_PROJECT = {
-  id: 'demo-tower',
-  isDemo: true,
-  name: '风暴塔线',
-  genre: '现代工业与科学精神',
-  episodeCount: 20,
-  durationSeconds: 300,
-  episodes: [
-    { num: 1, title: '塔上读数', ring: '① You', status: 'done', content: DEMO_SCRIPT_EP1 },
-    { num: 2, title: '桌心原片', ring: '② Need', status: 'awaiting-review', content: DEMO_SCRIPT_EP2 },
-    { num: 3, title: '封路前夜', ring: '③ Go', status: 'pending', content: '1、班组院门口，夜，外\n风卷起沙袋边缘，应急车灯亮成两道白柱。\n' },
-  ],
-  outline: [
-    { ep: 1, text: '老魏擦拭旧摩托，小梁惦记答辩。调度急令核销西电东送第七号耐张段红外异常，师徒登塔测得异常高温，复核后存入答辩盘。值班室收到明晨大风预警。' },
-    { ep: 2, text: '调度会议室中，郑处长要求按常规口径压下停电申请。老魏当众推出热像仪原始记录卡，强调同一测点两次复测数据。' },
-    { ep: 3, text: '大风预警升级，师徒在封路前夜筹备第二次夜间抢测。' },
-  ],
-  cast: [
-    { name: '老魏', role: '主角', bio: '五十八岁，资深巡线班长。左膝旧伤，沉默少语，只认一手实测数据。', goal: '守住线路安全底线，退休前把实测规程交给徒弟。' },
-    { name: '小梁', role: '搭档', bio: '二十六岁，新入职技术员。急于完成答辩，在流程压力与事实之间成长。', goal: '拿到真实一手案例并通过答辩。' },
-    { name: '郑处长', role: '对手', bio: '五十岁，主管调度进度。重考核指标，怕停电通报影响排期。', goal: '在大风预警前维持报送口径稳定。' },
-  ],
-  reviews: [
-    { id: 'R-01', seat: '连续性席', severity: 'MAJOR', ep: 'EP01', scene: '场2', status: 'revise', note: '建议明确耐张线夹测温点编号，便于后集复测比对。' },
-    { id: 'R-02', seat: '剧本规范席', severity: 'MINOR', ep: 'EP01', scene: '场3', status: 'awaiting-review', note: '检查动作行是否保持一句话一画面，避免合并两处动作。' },
-  ],
-  snapshotSha: 'demo-53ec212a648ffc2b',
+const STATUS_META = {
+  pending: { label: '未开始', tone: 'muted' },
+  generated: { label: '已生成', tone: 'warn' },
+  verified: { label: '已核验通过', tone: 'ok' },
+  blocked: { label: '存在阻断', tone: 'error' },
+  frozen: { label: '已冻结只读', tone: 'warn' },
 }
 
-function loadJSON(k, fb) {
-  try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb } catch (_) { return fb }
-}
-function saveJSON(k, v) {
-  try { localStorage.setItem(k, JSON.stringify(v)) } catch (_) {}
+const MODE_LABELS = {
+  serial: '串行全链',
+  parallel: '并行协同',
+  standalone: '独立单跑',
 }
 
 let state = {
-  view: 'script',
-  scriptMode: 'preview',
-  actionMarker: 'plain',
-  inspTab: 'qc',
-  projects: loadJSON(STORE_KEY, []),
-  stash: loadJSON(STASH_KEY, [
-    { id: 'st-1', text: '老魏：风刮得再大，数也不会自己变小。', note: '备选金句' },
-  ]),
-  activeProjId: 'demo-tower',
-  activeEpNum: 1,
-  activeArchive: '00',
-  archiveQuery: '',
-  reviewSeat: '全部',
-  execMode: 'serial',
-  syncManifest: null,
-  lastQc: null,
-  lastSha: '',
+  engineOnline: false,
+  projects: [],
+  activeId: '',
+  activeDetail: null,
+  activeView: 'script',
+  activeContent: null,
+  busy: false,
 }
 
-function allProjects() { return [DEMO_PROJECT, ...state.projects] }
-function curProj() { return allProjects().find((p) => p.id === state.activeProjId) || DEMO_PROJECT }
-function curEp() {
-  const p = curProj()
-  return p.episodes.find((e) => e.num === state.activeEpNum) || p.episodes[0]
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
 }
+
 function toast(msg) {
   const el = document.getElementById('toast')
   el.textContent = msg
   el.classList.remove('hidden')
   clearTimeout(toast._t)
-  toast._t = setTimeout(() => el.classList.add('hidden'), 2200)
+  toast._t = setTimeout(() => el.classList.add('hidden'), 2800)
 }
-function persistUserProjects() { saveJSON(STORE_KEY, state.projects) }
-function parseScenes(text) {
-  return String(text || '').split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter((l) => /^\d+[、．.]\s*.+[，,]\s*(?:日|夜)\s*[，,]\s*(?:内\/外|内外|内|外)$/.test(l) || /^#{0,3}\s*场\s*\d+\s*[·・]/.test(l))
+
+function closeDrawer() {
+  document.getElementById('binder').classList.remove('open')
+  document.getElementById('drawerMask').classList.remove('open')
+  document.getElementById('menuBtn').setAttribute('aria-expanded', 'false')
 }
-function renderScriptPaperHtml(ep) {
-  const lines = String(ep.content || '').split(/\r?\n/)
-  const out = [`<div style="display:flex;justify-content:space-between;font:11px/1.2 var(--mono);color:var(--muted);margin-bottom:24px"><span>${curProj().name}</span><span>第 ${ep.num} 集 / 第 1 页</span></div>`, `<h1 class="sp-ep-title">第 ${ep.num} 集 ${ep.title}</h1>`, `<div class="sp-ep-sub">${ep.ring || '未分环'} / ${curProj().durationSeconds}s</div>`]
-  let scIdx = 0
+
+async function api(url, opts) {
+  const res = await fetch(url, opts)
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok || data.ok === false) throw new Error(data.error || `请求失败，状态码 ${res.status}`)
+  return data
+}
+
+function renderTabsBar(containerId) {
+  const box = document.getElementById(containerId)
+  box.innerHTML = VIEW_LIST.map((v) => {
+    const selected = v.id === state.activeView
+    return `<button class="mode-tab" role="tab" type="button" data-view="${v.id}" aria-selected="${selected}" aria-controls="canvas" tabindex="${selected ? '0' : '-1'}">${v.title}</button>`
+  }).join('')
+  box.querySelectorAll('.mode-tab').forEach((btn, idx, list) => {
+    btn.onclick = async () => {
+      state.activeView = btn.dataset.view
+      await loadActiveArtifact()
+      renderAll()
+    }
+    btn.onkeydown = async (e) => {
+      let next = -1
+      if (e.key === 'ArrowRight') next = (idx + 1) % list.length
+      if (e.key === 'ArrowLeft') next = (idx - 1 + list.length) % list.length
+      if (next >= 0) {
+        e.preventDefault()
+        const target = list[next]
+        state.activeView = target.dataset.view
+        await loadActiveArtifact()
+        renderAll()
+        const ref = document.getElementById(containerId).querySelector(`[data-view="${state.activeView}"]`)
+        if (ref) ref.focus()
+      }
+    }
+  })
+}
+
+async function boot() {
+  const pill = document.getElementById('connPill')
+  if (!IS_LOCAL) {
+    pill.textContent = '静态托管未接后端'
+    pill.className = 'env-pill offline'
+    pill.title = '当前页面为静态托管端，未连接本机生成引擎，不提供演示数据替代'
+    renderAll()
+    return
+  }
+  try {
+    const h = await api('/api/health')
+    state.engineOnline = Boolean(h.engineConnected)
+    pill.textContent = state.engineOnline ? '真引擎已连接' : '未连接引擎'
+    pill.className = state.engineOnline ? 'env-pill online' : 'env-pill offline'
+    pill.title = state.engineOnline ? '已连接本机执行服务，项目与产物均保存在本机磁盘' : '未连接本机执行服务'
+    await refreshProjects()
+  } catch (_) {
+    pill.textContent = '本地服务未启动'
+    pill.className = 'env-pill offline'
+    pill.title = '请在本机启动本地服务后再操作真实项目'
+  }
+  renderAll()
+}
+
+async function refreshProjects() {
+  if (!state.engineOnline) return
+  const r = await api('/api/projects')
+  state.projects = r.projects || []
+  if (state.activeId && !state.projects.some((p) => p.id === state.activeId)) state.activeId = ''
+  if (state.activeId) await loadActiveProject(state.activeId)
+}
+
+async function loadActiveProject(id) {
+  state.activeId = id
+  state.activeContent = null
+  closeDrawer()
+  if (!id) { state.activeDetail = null; renderAll(); return }
+  state.activeDetail = await api(`/api/projects/${encodeURIComponent(id)}`)
+  await loadActiveArtifact()
+  renderAll()
+}
+
+async function loadActiveArtifact() {
+  state.activeContent = null
+  if (!state.activeId || !state.engineOnline) return
+  const spec = VIEW_MAP[state.activeView]
+  const arts = (state.activeDetail && state.activeDetail.wf && state.activeDetail.wf.artifacts) || []
+  if (!arts.some((a) => a.stage === spec.stage && a.name === spec.file)) return
+  try {
+    state.activeContent = await api(`/api/projects/${encodeURIComponent(state.activeId)}/artifacts/${spec.stage}/${encodeURIComponent(spec.file)}`)
+  } catch (_) {
+    state.activeContent = null
+  }
+}
+
+async function openSpecificArtifact(stage, file) {
+  const matched = VIEW_LIST.find((v) => v.stage === stage && v.file === file)
+  if (matched) state.activeView = matched.id
+  closeDrawer()
+  try {
+    state.activeContent = await api(`/api/projects/${encodeURIComponent(state.activeId)}/artifacts/${stage}/${encodeURIComponent(file)}`)
+  } catch (e) {
+    toast(e.message)
+  }
+  renderAll()
+}
+
+async function runModeBatch(mode) {
+  if (!state.activeId || state.busy) return
+  state.busy = true
+  renderAll()
+  try {
+    const spec = VIEW_MAP[state.activeView]
+    const r = await api(`/api/projects/${encodeURIComponent(state.activeId)}/run-batch`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ mode, stageId: spec.stage }),
+    })
+    toast(`已执行${r.modeLabel || MODE_LABELS[mode]}，完成 ${(r.executedLabels || []).join('、')}`)
+    await loadActiveProject(state.activeId)
+  } catch (e) {
+    toast(e.message)
+  } finally {
+    state.busy = false
+    renderAll()
+  }
+}
+
+async function runSingleStage(stageId) {
+  if (!state.activeId || state.busy) return
+  state.busy = true
+  renderAll()
+  try {
+    await api(`/api/projects/${encodeURIComponent(state.activeId)}/stages/${stageId}/run`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ mode: 'standalone' }),
+    })
+    const st = C.STAGES.find((s) => s.id === stageId)
+    toast(`已完成独立单跑：${st ? st.name : stageId}`)
+    await loadActiveProject(state.activeId)
+  } catch (e) {
+    toast(e.message)
+  } finally {
+    state.busy = false
+    renderAll()
+  }
+}
+
+async function runReviewCheck() {
+  if (!state.activeId || state.busy) return
+  state.busy = true
+  renderAll()
+  try {
+    const r = await api(`/api/projects/${encodeURIComponent(state.activeId)}/review`, { method: 'POST' })
+    toast(r.review.allReady ? '真实核查通过，可进入冻结' : '核查发现缺件或待处理项')
+    await loadActiveProject(state.activeId)
+  } catch (e) {
+    toast(e.message)
+  } finally {
+    state.busy = false
+    renderAll()
+  }
+}
+
+async function freezeProject() {
+  if (!state.activeId || state.busy) return
+  try {
+    await api(`/api/projects/${encodeURIComponent(state.activeId)}/deliveries/freeze`, { method: 'POST' })
+    toast('已冻结终稿并转为只读')
+    await loadActiveProject(state.activeId)
+  } catch (e) {
+    toast(e.message)
+  }
+}
+
+async function deleteActiveProject() {
+  if (!state.activeId || !state.activeDetail) return
+  if (!confirm(`确定删除项目「${state.activeDetail.input.name}」及其磁盘产物吗？`)) return
+  try {
+    await api(`/api/projects/${encodeURIComponent(state.activeId)}`, { method: 'DELETE' })
+    state.activeId = ''
+    state.activeDetail = null
+    state.activeContent = null
+    await refreshProjects()
+    renderAll()
+    toast('已删除该项目')
+  } catch (e) {
+    toast(e.message)
+  }
+}
+
+function renderScriptHtml(text) {
+  const lines = String(text || '').split(/\r?\n/)
+  const out = []
   for (const raw of lines) {
     const t = raw.trim()
     if (!t) continue
-    if (/^\d+[、．.]\s*.+[，,]\s*(?:日|夜)\s*[，,]\s*(?:内\/外|内外|内|外)$/.test(t) || /^#{0,3}\s*场\s*\d+\s*[·・]/.test(t)) {
-      scIdx++
-      out.push(`<div class="sp-scene-head" id="sc-${scIdx}">${t}</div>`)
-      continue
+    if (/^#\s+/.test(t)) { out.push(`<h1 class="sp-ep-title">${esc(t.replace(/^#\s+/, ''))}</h1>`); continue }
+    if (/^\d+[、．.]\s*.+[，,]\s*(?:日|夜)\s*[，,]\s*(?:内\/外|内外|内|外)$/.test(t)) {
+      out.push(`<div class="sp-scene-head">${esc(t)}</div>`); continue
     }
-    const dm = t.match(/^([^\s#：“”「」"'（(]{1,8}(?:[（(][^）)]{1,10}[）)])?)\s*[：:]\s*(.+)$/)
-    if (dm && !/^【/.test(t)) {
-      const speech = dm[2].replace(/^[“"「『]+|[”"」』]+$/g, '')
-      out.push(`<div class="sp-dialogue"><div class="sp-speaker">${dm[1]}</div><p class="sp-speech">${speech}</p></div>`)
-      continue
-    }
-    out.push(`<p class="sp-action">${t}</p>`)
+    const dm = t.match(/^([^\s#：“”「」"'（(，,。；;]{1,8})\s*[：:]\s*(.+)$/)
+    if (dm) { out.push(`<div class="sp-dialogue"><div class="sp-speaker">${esc(dm[1])}</div><p class="sp-speech">${esc(dm[2])}</p></div>`); continue }
+    out.push(`<p class="sp-action">${esc(t)}</p>`)
   }
   return out.join('\n')
 }
 
-async function refreshQc() {
-  const ep = curEp()
-  state.lastQc = C.formatScreenplay(ep.content, state.actionMarker)
-  state.lastSha = await C.sha256Hex(ep.content)
-  renderInspector()
-}
-
-function renderTop() {
-  const sel = document.getElementById('projSel')
-  sel.innerHTML = allProjects().map((p) =>
-    `<option value="${p.id}" ${p.id === state.activeProjId ? 'selected' : ''}>${p.isDemo ? '[演示] ' : ''}${p.name}</option>`
-  ).join('')
-  sel.onchange = () => {
-    state.activeProjId = sel.value
-    state.activeEpNum = curProj().episodes[0]?.num || 1
-    refreshQc()
-    renderAll()
+function renderMarkdownHtml(text) {
+  const lines = String(text || '').split(/\r?\n/)
+  const out = []
+  let i = 0
+  while (i < lines.length) {
+    const line = lines[i].trim()
+    if (!line) { i++; continue }
+    if (line.startsWith('|')) {
+      const rows = []
+      while (i < lines.length && lines[i].trim().startsWith('|')) {
+        rows.push(lines[i].trim())
+        i++
+      }
+      const dataRows = rows.filter((r) => !/^\|[\s:|-]+\|$/.test(r))
+      if (dataRows.length) {
+        const parse = (r) => r.slice(1, -1).split('|').map((c) => c.trim())
+        const head = parse(dataRows[0])
+        const body = dataRows.slice(1).map(parse)
+        out.push(`<div class="md-table-wrap"><table class="md-table"><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`)
+      }
+      continue
+    }
+    if (line.startsWith('# ')) out.push(`<h1>${esc(line.slice(2))}</h1>`)
+    else if (line.startsWith('## ')) out.push(`<h2>${esc(line.slice(3))}</h2>`)
+    else out.push(`<p>${esc(line)}</p>`)
+    i++
   }
-  document.querySelectorAll('.mode-tab').forEach((b) => {
-    b.setAttribute('aria-selected', String(b.dataset.view === state.view))
-  })
+  return `<div class="md-view">${out.join('')}</div>`
 }
 
-function renderBinder() {
-  const p = curProj()
-  const ep = curEp()
-  const scenes = parseScenes(ep.content)
-  const el = document.getElementById('binder')
-  el.innerHTML = `
-    <div class="pane-sec">
-      <div class="pane-title"><span>剧集</span><button class="btn sm" onclick="addEpisode()">+ 集</button></div>
-      ${p.episodes.map((e) => {
-        const dotCls = e.status === 'done' ? 'ok' : e.status === 'awaiting-review' ? 'warn' : 'muted'
-        return `<button class="tree-item ${e.num === ep.num ? 'active' : ''}" onclick="selectEp(${e.num})">
-          <span style="display:flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
-            <span class="dot ${dotCls}"></span>第${e.num}集 ${e.title}
-          </span>
-          <span style="font:11px var(--mono);color:var(--muted)">${e.content.replace(/\s+/g,'').length}字</span>
-        </button>`
-      }).join('')}
-    </div>
-    <div class="pane-sec">
-      <div class="pane-title"><span>本集场景</span><span>${scenes.length}</span></div>
-      ${scenes.length ? scenes.map((s, i) => `
-        <button class="scene-nav-item" onclick="jumpScene(${i + 1})" title="${s}">${s}</button>
-      `).join('') : '<div style="font-size:12px;color:var(--muted);padding:4px 8px">暂无规范场头</div>'}
-    </div>
-    <div class="pane-sec" style="border:none">
-      <div class="pane-title"><span>运行模式</span>${p.isDemo ? '<span class="demo-badge">演示</span>' : ''}</div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:8px">
-        ${C.EXECUTION_MODES.map((m) => `<button class="btn sm ${state.execMode === m.id ? 'primary' : ''}" style="justify-content:center;padding:0 4px" onclick="state.execMode='${m.id}';renderBinder()">${m.label.slice(0,2)}</button>`).join('')}
-      </div>
-      <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px">${(C.EXECUTION_MODES.find((m) => m.id === state.execMode) || C.EXECUTION_MODES[0]).desc}</div>
-      <div class="kv-row"><span>体量</span><span style="font-family:var(--mono)">${p.episodeCount}×${p.durationSeconds}s</span></div>
-      <div class="kv-row"><span>审稿意见</span><span style="font-family:var(--mono)">${(p.reviews || []).length}</span></div>
-    </div>
-  `
+function renderChecklistHtml(review, frozen) {
+  const groups = (review && review.groups) || []
+  if (!groups.length) return '<div style="color:var(--muted);padding:24px 0">暂无核查记录，请点击右上角执行真实核查。</div>'
+  return `<div class="check-grid">${groups.map((g) => {
+    const sm = STATUS_META[g.status] || STATUS_META.pending
+    return `<div class="check-card">
+      <div class="check-head"><strong>${esc(g.name)}</strong><span class="pill ${sm.tone}">${sm.label}</span></div>
+      <div style="font-size:13px;color:var(--ink-2)">${esc(g.note || '')}</div>
+      ${(g.issues || []).length ? `<div style="font-size:12.5px;color:var(--error)">待处理：${esc(g.issues.join('；'))}</div>` : ''}
+    </div>`
+  }).join('')}${frozen ? '<div class="summary-bar">终稿已原子冻结为只读状态，前五环节已禁止覆盖写入。</div>' : ''}</div>`
 }
 
-function renderCanvas() {
-  const p = curProj()
-  const ep = curEp()
-  const el = document.getElementById('canvas')
-  if (state.view === 'script') {
-    el.innerHTML = `
-      <div class="canvas-toolbar">
-        <div class="tb-group">
-          <button class="btn sm ${state.scriptMode === 'preview' ? 'primary' : ''}" onclick="state.scriptMode='preview';renderCanvas()">排版纸面</button>
-          <button class="btn sm ${state.scriptMode === 'edit' ? 'primary' : ''}" onclick="state.scriptMode='edit';renderCanvas()">书写编辑</button>
-          <select style="width:auto;height:26px;font-size:11.5px;padding:0 6px" onchange="state.actionMarker=this.value;refreshQc()">
-            <option value="plain" ${state.actionMarker === 'plain' ? 'selected' : ''}>纯净动作</option>
-            <option value="triangle" ${state.actionMarker === 'triangle' ? 'selected' : ''}>行首三角</option>
-          </select>
+function renderAll() {
+  renderTabsBar('desktopTabs')
+  renderTabsBar('mobileTabs')
+
+  const sel = document.getElementById('projSel')
+  sel.innerHTML = `<option value="">真实项目：${state.projects.length} 个</option>` + state.projects.map((p) =>
+    `<option value="${esc(p.id)}" ${p.id === state.activeId ? 'selected' : ''}>${esc(p.name)}</option>`
+  ).join('')
+  sel.onchange = () => loadActiveProject(sel.value)
+
+  const newBtn = document.getElementById('newProjBtn')
+  newBtn.className = state.activeDetail ? 'btn' : 'btn primary'
+
+  const d = state.activeDetail
+  const binder = document.getElementById('binder')
+  if (!d) {
+    binder.innerHTML = `
+      <div class="pane-sec">
+        <div class="pane-title"><span>真实项目列表</span><span>${state.projects.length}</span></div>
+        ${state.projects.length ? state.projects.map((p) => `
+          <button class="tree-item" type="button" onclick="loadActiveProject('${esc(p.id)}')">
+            <span>${esc(p.name)}</span>
+            <span class="pill muted">${p.artifactCount} 件</span>
+          </button>
+        `).join('') : '<div style="font-size:12.5px;color:var(--muted);line-height:1.6">当前没有真实项目。本工作台不包含演示样本。</div>'}
+      </div>`
+  } else {
+    const wf = d.wf
+    const activeStage = VIEW_MAP[state.activeView].stage
+    binder.innerHTML = `
+      <div class="pane-sec">
+        <div class="pane-title"><span>执行调度</span>${wf.frozen ? '<span class="pill warn">已冻结只读</span>' : ''}</div>
+        <div style="display:grid;gap:7px">
+          <button class="btn primary" type="button" ${state.busy || wf.frozen ? 'disabled' : ''} onclick="runModeBatch('serial')">串行全链执行</button>
+          <button class="btn" type="button" ${state.busy || wf.frozen ? 'disabled' : ''} onclick="runModeBatch('parallel')">并行协同执行</button>
+          <button class="btn" type="button" ${state.busy || (wf.frozen && activeStage !== 'stage-6') ? 'disabled' : ''} onclick="runModeBatch('standalone')">独立单跑当前</button>
         </div>
+      </div>
+      <div class="pane-sec">
+        <div class="pane-title"><span>六环节状态</span><span>${(wf.artifacts || []).length} 件</span></div>
+        <div style="display:grid;gap:4px">
+          ${C.STAGES.map((s) => {
+            const st = (wf.stageStatus || {})[s.id] || 'pending'
+            const sm = STATUS_META[st] || STATUS_META.pending
+            const selected = activeStage === s.id
+            return `<button class="stage-row ${selected ? 'selected' : ''}" type="button" onclick="state.activeView='${s.id === 'stage-1' ? 'synopsis' : s.id === 'stage-2' ? 'rings' : s.id === 'stage-3' ? 'detail' : s.id === 'stage-4' ? 'neuro' : s.id === 'stage-5' ? 'script' : 'delivery'}';loadActiveArtifact().then(()=>{closeDrawer();renderAll()})">
+              <span class="stage-meta"><span class="stage-name">环节${s.num} ${esc(s.short)}</span></span>
+              <span class="pill ${sm.tone}">${sm.label}</span>
+            </button>`
+          }).join('')}
+        </div>
+      </div>
+      <div class="pane-sec" style="border:none">
+        <button class="btn danger sm" type="button" style="width:100%" onclick="deleteActiveProject()">删除当前项目</button>
+      </div>
+    `
+  }
+
+  const canvas = document.getElementById('canvas')
+  if (!state.engineOnline) {
+    canvas.innerHTML = `<div class="empty-studio">
+      <h1>静态托管端未连接本地生成引擎</h1>
+      <p>本页面已清除全部演示数据，不使用静态样例冒充真实功能。请在本机启动本地服务后访问本地地址，即可创建空项目并执行真实生成、核查与冻结。</p>
+      <div class="stat-strip">
+        <div class="stat-box"><div class="k">运行环境</div><div class="v">静态托管</div></div>
+        <div class="stat-box"><div class="k">真实项目</div><div class="v">未连接</div></div>
+      </div>
+    </div>`
+  } else if (!d) {
+    canvas.innerHTML = `<div class="empty-studio">
+      <h1>空项目工作台</h1>
+      <p>当前不含任何演示项目或预填模板。创建真实项目后，可按串行全链、并行协同或独立单跑产出核心四件套以及八环结构、细节旅行、爽感机制三张设计表。</p>
+      <div class="stat-strip">
+        <div class="stat-box"><div class="k">真实项目</div><div class="v">${state.projects.length} 个</div></div>
+        <div class="stat-box"><div class="k">演示样本</div><div class="v">0 个</div></div>
+      </div>
+      <div style="display:flex;justify-content:center"><button class="btn primary" type="button" onclick="openNewDialog()">新建第一个项目</button></div>
+    </div>`
+  } else {
+    const spec = VIEW_MAP[state.activeView]
+    const art = state.activeContent
+    const dlUrl = art ? `/api/projects/${encodeURIComponent(state.activeId)}/artifacts/${spec.stage}/${encodeURIComponent(spec.file)}?download=1` : ''
+    let bodyHtml = ''
+    if (state.activeView === 'review') {
+      bodyHtml = renderChecklistHtml(d.review, d.wf.frozen)
+    } else if (state.activeView === 'delivery') {
+      bodyHtml = renderChecklistHtml(d.review, d.wf.frozen)
+    } else if (!art) {
+      bodyHtml = `<div style="text-align:center;padding:64px 16px;color:var(--muted);font-family:var(--ui-font)">尚未生成「${esc(spec.file)}」。点击上方「运行本环节」或左侧「串行全链执行」即可真实落盘。</div>`
+    } else if (state.activeView === 'script') {
+      bodyHtml = renderScriptHtml(art.content)
+    } else {
+      bodyHtml = renderMarkdownHtml(art.content)
+    }
+
+    canvas.innerHTML = `
+      <div class="canvas-toolbar">
+        <span class="canvas-title">${esc(d.input.name)} · ${esc(spec.title)}</span>
         <div class="tb-group">
-          <button class="btn sm" onclick="appendNewScene()">+ 新场次</button>
-          <button class="btn sm" onclick="normalizeActiveEp()">规范化格式</button>
-          <button class="btn sm" onclick="stashSelection()">存入暂存夹</button>
+          ${dlUrl && state.activeView !== 'review' && state.activeView !== 'delivery' ? `<a class="btn sm" style="text-decoration:none" href="${dlUrl}">下载当前文件</a>` : ''}
+          ${state.activeView === 'review' ? `<button class="btn sm primary" type="button" ${state.busy ? 'disabled' : ''} onclick="runReviewCheck()">执行真实核查</button>` : ''}
+          ${state.activeView === 'delivery' ? `<button class="btn sm" type="button" ${state.busy ? 'disabled' : ''} onclick="runSingleStage('stage-6')">更新交付台账</button><button class="btn sm primary" type="button" ${state.busy || d.wf.frozen || !(d.review && d.review.allReady) ? 'disabled' : ''} onclick="freezeProject()">${d.wf.frozen ? '已冻结只读' : '冻结终稿'}</button>` : ''}
+          ${state.activeView !== 'review' && state.activeView !== 'delivery' ? `<button class="btn sm primary" type="button" ${state.busy || (d.wf.frozen && spec.stage !== 'stage-6') ? 'disabled' : ''} onclick="runSingleStage('${spec.stage}')">运行本环节</button>` : ''}
         </div>
       </div>
       <div class="paper-wrap">
-        <article class="script-paper">
-          ${state.scriptMode === 'preview'
-            ? renderScriptPaperHtml(ep)
-            : `<textarea class="script-editor" id="epEditor" oninput="updateEpText(this.value)">${ep.content}</textarea>`}
-        </article>
+        <article class="script-paper">${bodyHtml}</article>
       </div>
     `
-    return
   }
-  if (state.view === 'board') {
-    const rings = ['① You', '② Need', '③ Go', '④ Search', '⑤ Find', '⑥ Take', '⑦ Return', '⑧ Change']
-    el.innerHTML = `<div class="board-scroll">
-      ${rings.map((r) => {
-        const items = p.episodes.filter((e) => e.ring === r)
-        return `<div class="board-col">
-          <div class="board-col-head"><span>${r}</span><span style="color:var(--muted);font-family:var(--mono)">${items.length}</span></div>
-          ${items.length ? items.map((e) => `
-            <div class="beat-card" onclick="state.activeEpNum=${e.num};state.view='script';renderAll()">
-              <strong>第${e.num}集 · ${e.title}</strong>
-              <span style="color:var(--muted)">${e.content.replace(/\s+/g,'').slice(0,56)}…</span>
-            </div>
-          `).join('') : '<div style="font-size:12px;color:var(--muted);padding:12px 4px;text-align:center">拖入或新建分集卡片</div>'}
-        </div>`
-      }).join('')}
-    </div>`
-    return
-  }
-  if (state.view === 'outline') {
-    el.innerHTML = `<div class="view-pad">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div><h2 style="margin:0;font-size:18px">分集大纲</h2><div style="color:var(--muted);font-size:12.5px">无对白层，只写场景情境、行动、冲突与结果。</div></div>
-      </div>
-      ${(p.outline || []).map((o) => `
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;margin-bottom:6px">
-            <strong>第 ${o.ep} 集</strong>
-            <span class="pill ${/[“"「]/.test(o.text) || /[：:]/.test(o.text) ? 'error' : 'ok'}">${/[“"「]/.test(o.text) || /[：:]/.test(o.text) ? '疑似含对白' : '无对白纯净'}</span>
-          </div>
-          <div style="color:var(--ink-2);line-height:1.8">${o.text}</div>
-        </div>
-      `).join('')}
-    </div>`
-    return
-  }
-  if (state.view === 'cast') {
-    el.innerHTML = `<div class="view-pad">
-      <div><h2 style="margin:0;font-size:18px">人物小传</h2><div style="color:var(--muted);font-size:12.5px">核心三维、目标与戏剧阻力档案。</div></div>
-      <div class="grid-3">
-        ${(p.cast || []).map((c) => `
-          <div class="card" style="display:grid;gap:8px">
-            <div style="display:flex;justify-content:space-between;align-items:center"><strong>${c.name}</strong><span class="pill muted">${c.role}</span></div>
-            <div style="color:var(--ink-2);font-size:13px">${c.bio}</div>
-            <div style="font-size:12px;color:var(--muted);padding-top:8px;border-top:1px solid var(--hair)">目标：${c.goal}</div>
-          </div>
-        `).join('')}
-      </div>
-    </div>`
-    return
-  }
-  if (state.view === 'review') {
-    const seats = ['全部', ...C.REVIEW_SEATS]
-    const list = (p.reviews || []).filter((r) => state.reviewSeat === '全部' || r.seat === state.reviewSeat)
-    el.innerHTML = `<div class="view-pad">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-        <div><h2 style="margin:0;font-size:18px">审稿中心</h2><div style="color:var(--muted);font-size:12px;font-family:var(--mono)">候审快照：${p.snapshotSha || '未冻结'}</div></div>
-        <span class="pill ok">基线 1.4.1 只读</span>
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
-        ${seats.map((s) => `<button class="btn sm ${state.reviewSeat === s ? 'primary' : ''}" onclick="state.reviewSeat='${s}';renderCanvas()">${s}</button>`).join('')}
-      </div>
-      <div class="card">
-        ${list.length ? list.map((r) => `
-          <div class="kv-row" style="align-items:flex-start;gap:12px;padding:10px 0">
-            <div><strong>${r.id} · ${r.severity} · ${r.ep} ${r.scene}</strong><div style="color:var(--ink-2);margin-top:3px">${r.note}</div></div>
-            <span class="pill ${r.status === 'done' ? 'ok' : 'warn'}">${C.getStatusMeta(r.status).label}</span>
-          </div>
-        `).join('') : '<div style="color:var(--muted);padding:16px;text-align:center">当前席位暂无审稿意见</div>'}
-      </div>
-    </div>`
-    return
-  }
-  if (state.view === 'delivery') {
-    el.innerHTML = `<div class="view-pad">
-      <div><h2 style="margin:0;font-size:18px">整合交付</h2><div style="color:var(--muted);font-size:12.5px">五环节完成不等于投稿件完成，六组检查全部通过后冻结终稿。</div></div>
-      <div class="grid-2">
-        ${C.DELIVERY_GROUPS.map((g) => `
-          <div class="card" style="display:grid;gap:6px">
-            <div style="display:flex;justify-content:space-between;align-items:center"><strong>${g.name}</strong><span class="pill muted">待核验</span></div>
-            <div style="color:var(--muted);font-size:12.5px">${g.desc}</div>
-          </div>
-        `).join('')}
-      </div>
-      <div class="card">
-        <div class="pane-title"><span>真源同步指纹</span></div>
-        <pre>${state.syncManifest ? JSON.stringify(state.syncManifest, null, 2) : '正在读取 sync-manifest.json…'}</pre>
-      </div>
-    </div>`
-    return
-  }
-  // archive
-  const q = state.archiveQuery.trim().toLowerCase()
-  const docs = C.ARCHIVE_DOCS.filter((d) => !q || (d.code + d.name + d.summary).toLowerCase().includes(q))
-  const cur = docs.find((d) => d.code === state.activeArchive) || docs[0]
-  el.innerHTML = `<div class="view-pad">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-      <div><h2 style="margin:0;font-size:18px">九档创作档案</h2><div style="color:var(--muted);font-size:12.5px">仅在终稿冻结后生成，绑定终稿 SHA256。</div></div>
-      <input style="max-width:220px" placeholder="搜索档案" value="${state.archiveQuery}" oninput="state.archiveQuery=this.value;renderCanvas()">
-    </div>
-    <div class="grid-2" style="grid-template-columns:260px minmax(0,1fr)">
-      <div class="card" style="padding:10px">
-        ${docs.map((d) => `<button class="tree-item ${cur && d.code === cur.code ? 'active' : ''}" onclick="state.activeArchive='${d.code}';renderCanvas()"><span>${d.code} · ${d.name}</span></button>`).join('')}
-      </div>
-      <div class="card">
-        ${cur ? `<h3 style="margin:0 0 8px">${cur.code}_${cur.name}</h3><p style="color:var(--ink-2)">${cur.summary}</p><div style="padding:18px;background:var(--chrome-2);border:1px dashed var(--hair);border-radius:6px;color:var(--muted)">待终稿冻结后生成，不填充虚构内容。</div>` : ''}
-      </div>
-    </div>
-  </div>`
-}
 
-function renderInspector() {
-  const p = curProj()
-  const ep = curEp()
-  const qc = state.lastQc || C.formatScreenplay(ep.content, state.actionMarker)
-  const vol = C.computeVolume(p.episodeCount, p.durationSeconds)
-  const el = document.getElementById('inspector')
-  let body = ''
-  if (state.inspTab === 'qc') {
-    body = `
-      <div class="pane-title"><span>实时格式与洁净检查</span><span class="pill ${qc.ok ? 'ok' : 'error'}">${qc.ok ? 'PASS' : 'BLOCK'}</span></div>
-      <div class="kv-row"><span>四部分场头</span><span style="font-family:var(--mono)">${qc.stats.sceneCount}</span></div>
-      <div class="kv-row"><span>动作行</span><span style="font-family:var(--mono)">${qc.stats.actionCount}</span></div>
-      <div class="kv-row"><span>对白行</span><span style="font-family:var(--mono)">${qc.stats.dialogueCount}</span></div>
-      <div class="kv-row"><span>可清独行三角</span><span style="font-family:var(--mono)">${qc.stats.removedTri}</span></div>
-      <div class="kv-row"><span>内部口径命中</span><span class="pill ${qc.stats.collabHits === 0 ? 'ok' : 'error'}">${qc.stats.collabHits}</span></div>
-      <div class="pane-title" style="margin-top:8px"><span>本集指纹</span></div>
-      <pre>${state.lastSha ? state.lastSha : '计算中…'}</pre>
-    `
-  } else if (state.inspTab === 'stash') {
-    body = `
-      <div class="pane-title"><span>暂存夹 Stash</span><button class="btn sm" onclick="addStashNote()">+ 笔记</button></div>
-      <div style="font-size:12px;color:var(--muted)">保存剪下或备选台词，避免直接删除。</div>
-      ${state.stash.map((s) => `
-        <div class="stash-card">
-          <div>${s.text}</div>
-          <div style="display:flex;justify-content:space-between;align-items:center;color:var(--muted)">
-            <span>${s.note || '备选'}</span>
-            <button class="btn sm" onclick="removeStash('${s.id}')">移出</button>
-          </div>
-        </div>
-      `).join('')}
-    `
-  } else if (state.inspTab === 'budget') {
-    body = `
-      <div class="pane-title"><span>体量公式</span><span class="pill ${vol.alignment === 'aligned' ? 'ok' : 'warn'}">${vol.totalMinutes} 分钟</span></div>
-      <label class="field">集数<input type="number" min="1" value="${p.episodeCount}" onchange="updateProjSpec('episodeCount',Number(this.value)||1)"></label>
-      <label class="field">单集秒数<input type="number" min="30" step="30" value="${p.durationSeconds}" onchange="updateProjSpec('durationSeconds',Number(this.value)||30)"></label>
-      <div class="kv-row"><span>缩放倍率</span><span style="font-family:var(--mono)">${vol.scale}x</span></div>
-      <div class="kv-row"><span>建议场次</span><span style="font-family:var(--mono)">${vol.sceneCountRange[0]}–${vol.sceneCountRange[1]} 场</span></div>
-      <div style="font-size:11.5px;color:var(--muted)">${vol.hintText}</div>
-    `
+  const insp = document.getElementById('inspector')
+  if (!d) {
+    insp.innerHTML = `<div class="pane-sec"><div class="pane-title"><span>体量与产物检查</span></div><div style="color:var(--muted);font-size:13px;line-height:1.6">创建或选择真实项目后，在此查看体量预算、磁盘产物清单与执行记录。</div></div>`
   } else {
-    body = `
-      <div class="pane-title"><span>本集审稿批注</span></div>
-      ${(p.reviews || []).map((r) => `
-        <div class="stash-card">
-          <strong>${r.id} · ${r.seat}</strong>
-          <div>${r.note}</div>
-        </div>
-      `).join('') || '<div style="font-size:12px;color:var(--muted)">暂无批注</div>'}
+    const f = d.volume.formula
+    const b = d.volume.budget
+    insp.innerHTML = `
+      <div class="pane-sec">
+        <div class="pane-title"><span>体量预算</span><span class="pill ok">全剧 ${f.totalMinutes} 分钟</span></div>
+        <div class="kv-row"><span>集数与单集</span><span>${f.episodeCount} 集 × ${f.durationSeconds} 秒</span></div>
+        <div class="kv-row"><span>建议场次</span><span>${b.sceneCountRange[0]} 至 ${b.sceneCountRange[1]} 场</span></div>
+        <div class="kv-row"><span>单集参考容量</span><span>${b.scriptTargetChars} 字</span></div>
+      </div>
+      <div class="pane-sec">
+        <div class="pane-title"><span>磁盘产物</span><span>${(d.wf.artifacts || []).length}</span></div>
+        ${(d.wf.artifacts || []).map((a) => {
+          const isCur = state.activeContent && state.activeContent.stage === a.stage && state.activeContent.name === a.name
+          return `<button class="art-btn ${isCur ? 'active' : ''}" type="button" onclick="openSpecificArtifact('${esc(a.stage)}','${esc(a.name)}')">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.name)}</span>
+            <span style="font:11px var(--mono);color:var(--muted);flex-shrink:0">${esc(a.sha256.slice(0, 8))}</span>
+          </button>`
+        }).join('') || '<div style="font-size:12.5px;color:var(--muted)">尚未生成产物</div>'}
+      </div>
+      <div class="pane-sec" style="border:none">
+        <div class="pane-title"><span>最近执行记录</span></div>
+        ${(d.wf.runs || []).slice(0, 6).map((r) => `<div class="kv-row">
+          <span>${esc(r.modeLabel || MODE_LABELS[r.mode] || '执行')} · ${esc(r.stageLabel || r.stageId)}</span>
+          <span style="font:11.5px var(--mono);color:var(--muted)">${r.durationMs} 毫秒</span>
+        </div>`).join('') || '<div style="font-size:12.5px;color:var(--muted)">暂无执行记录</div>'}
+      </div>
     `
   }
-  el.innerHTML = `
-    <div class="insp-tabs">
-      <button class="insp-tab" aria-selected="${state.inspTab === 'qc'}" onclick="state.inspTab='qc';renderInspector()">检查</button>
-      <button class="insp-tab" aria-selected="${state.inspTab === 'stash'}" onclick="state.inspTab='stash';renderInspector()">暂存</button>
-      <button class="insp-tab" aria-selected="${state.inspTab === 'budget'}" onclick="state.inspTab='budget';renderInspector()">体量</button>
-      <button class="insp-tab" aria-selected="${state.inspTab === 'notes'}" onclick="state.inspTab='notes';renderInspector()">审稿</button>
-    </div>
-    <div class="insp-body">${body}</div>
-  `
+
+  document.getElementById('sbRight').textContent = state.engineOnline
+    ? `本机持久化存储 · 真实项目 ${state.projects.length} 个`
+    : '静态托管端 · 未连接本机引擎'
 }
 
-function renderAll() { renderTop(); renderBinder(); renderCanvas(); renderInspector() }
-function selectEp(num) { state.activeEpNum = num; refreshQc(); renderAll() }
-function jumpScene(idx) {
-  state.view = 'script'; state.scriptMode = 'preview'; renderCanvas()
-  setTimeout(() => document.getElementById('sc-' + idx)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30)
-}
-function updateEpText(val) {
-  curEp().content = val
-  if (!curProj().isDemo) persistUserProjects()
-  refreshQc()
-}
-function normalizeActiveEp() {
-  const res = C.formatScreenplay(curEp().content, state.actionMarker)
-  curEp().content = res.formatted
-  if (!curProj().isDemo) persistUserProjects()
-  toast(`已规范化：${res.stats.sceneCount} 场，清独行三角 ${res.stats.removedTri}`)
-  refreshQc(); renderAll()
-}
-function appendNewScene() {
-  const ep = curEp()
-  const next = parseScenes(ep.content).length + 1
-  ep.content = ep.content.trimEnd() + `\n\n${next}、新地点，日，内\n角色动作描写。\n`
-  state.scriptMode = 'edit'
-  if (!curProj().isDemo) persistUserProjects()
-  refreshQc(); renderAll()
-}
-function addEpisode() {
-  const p = curProj()
-  const next = p.episodes.length + 1
-  p.episodes.push({ num: next, title: `新分集 ${next}`, ring: '④ Search', status: 'pending', content: `1、地点，日，内\n动作描写。\n` })
-  state.activeEpNum = next
-  if (!p.isDemo) persistUserProjects()
-  toast(`已新建第 ${next} 集`)
-  refreshQc(); renderAll()
-}
-function stashSelection() {
-  const txt = window.getSelection()?.toString().trim()
-  if (!txt) { toast('先在纸面或编辑区选中一段文字'); return }
-  state.stash.unshift({ id: 'st-' + Date.now(), text: txt, note: `第${curEp().num}集暂存` })
-  saveJSON(STASH_KEY, state.stash)
-  state.inspTab = 'stash'
-  renderInspector()
-  toast('已存入暂存夹')
-}
-function addStashNote() {
-  const txt = prompt('输入要暂存的备选台词或灵感：')
-  if (!txt || !txt.trim()) return
-  state.stash.unshift({ id: 'st-' + Date.now(), text: txt.trim(), note: '手动笔记' })
-  saveJSON(STASH_KEY, state.stash)
-  renderInspector()
-}
-function removeStash(id) {
-  state.stash = state.stash.filter((x) => x.id !== id)
-  saveJSON(STASH_KEY, state.stash)
-  renderInspector()
-}
-function updateProjSpec(key, val) {
-  curProj()[key] = val
-  if (!curProj().isDemo) persistUserProjects()
-  renderBinder(); renderInspector()
+function updateNewFormValidity() {
+  const name = document.getElementById('npName').value.trim()
+  const logline = document.getElementById('npLogline').value.trim()
+  const ep = Math.max(1, Math.min(60, Number(document.getElementById('npEp').value) || 12))
+  const dur = Math.max(30, Number(document.getElementById('npDur').value) || 300)
+  const v = C.computeVolume(ep, dur)
+  document.getElementById('npSummary').textContent = `体量预览：共 ${v.episodeCount} 集，每集 ${v.durationSeconds} 秒，全剧约 ${v.totalMinutes} 分钟，建议单集 ${v.sceneCountRange[0]} 至 ${v.sceneCountRange[1]} 场，单集参考容量 ${v.scriptTargetChars} 字。`
+  document.getElementById('errName').textContent = name ? '' : '请填写剧名'
+  document.getElementById('errLogline').textContent = logline ? '' : '请填写一句话故事梗概'
+  document.getElementById('npCreate').disabled = !(name && logline)
 }
 
-document.querySelectorAll('.mode-tab').forEach((b) => {
-  b.onclick = () => { state.view = b.dataset.view; renderAll() }
-})
-document.getElementById('toggleLeft').onclick = (e) => {
-  const g = document.getElementById('wsGrid')
-  const hidden = g.classList.toggle('hide-left')
-  e.currentTarget.setAttribute('aria-expanded', String(!hidden))
+function openNewDialog() {
+  if (!state.engineOnline) {
+    toast('静态托管端未连接本地执行服务，请先在本机启动服务')
+    return
+  }
+  ['npName', 'npGenre', 'npProp', 'npLead', 'npPartner', 'npRival', 'npLogline'].forEach((id) => {
+    document.getElementById(id).value = ''
+  })
+  document.getElementById('npEp').value = '12'
+  document.getElementById('npDur').value = '300'
+  updateNewFormValidity()
+  document.getElementById('newProjDlg').showModal()
 }
-document.getElementById('toggleRight').onclick = (e) => {
-  const g = document.getElementById('wsGrid')
-  const hidden = g.classList.toggle('hide-right')
-  e.currentTarget.setAttribute('aria-expanded', String(!hidden))
-}
-document.querySelector('.mode-tabs').addEventListener('keydown', (e) => {
-  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
-  const tabs = [...document.querySelectorAll('.mode-tab')]
-  const idx = tabs.indexOf(document.activeElement)
-  if (idx < 0) return
-  e.preventDefault()
-  const next = tabs[(idx + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]
-  next.focus()
-  next.click()
+
+;['npName', 'npEp', 'npDur', 'npLogline'].forEach((id) => {
+  document.getElementById(id).addEventListener('input', updateNewFormValidity)
 })
+document.getElementById('newProjBtn').onclick = openNewDialog
+document.getElementById('npCancel').onclick = () => document.getElementById('newProjDlg').close()
+document.getElementById('npCreate').onclick = async () => {
+  try {
+    const r = await api('/api/projects', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        name: document.getElementById('npName').value.trim(),
+        genre: document.getElementById('npGenre').value.trim() || '剧情',
+        coreProp: document.getElementById('npProp').value.trim(),
+        protagonist: document.getElementById('npLead').value.trim(),
+        partner: document.getElementById('npPartner').value.trim(),
+        rival: document.getElementById('npRival').value.trim(),
+        episodeCount: Number(document.getElementById('npEp').value),
+        durationSeconds: Number(document.getElementById('npDur').value),
+        logline: document.getElementById('npLogline').value.trim(),
+      }),
+    })
+    document.getElementById('newProjDlg').close()
+    toast('已创建真实空项目')
+    await refreshProjects()
+    await loadActiveProject(r.project.id)
+  } catch (e) {
+    toast(e.message)
+  }
+}
+
+document.getElementById('menuBtn').onclick = () => {
+  const b = document.getElementById('binder')
+  const m = document.getElementById('drawerMask')
+  const open = !b.classList.contains('open')
+  b.classList.toggle('open', open)
+  m.classList.toggle('open', open)
+  document.getElementById('menuBtn').setAttribute('aria-expanded', String(open))
+}
+document.getElementById('drawerMask').onclick = closeDrawer
+
 document.getElementById('themeBtn').onclick = () => {
   const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'
   document.documentElement.setAttribute('data-theme', next)
@@ -713,44 +758,7 @@ if ((() => { try { return localStorage.getItem(THEME_KEY) } catch (_) { return n
   document.getElementById('themeBtn').textContent = '浅色'
 }
 
-document.getElementById('newProjBtn').onclick = () => document.getElementById('newProjDlg').showModal()
-document.getElementById('npCancel').onclick = () => document.getElementById('newProjDlg').close()
-document.getElementById('npCreate').onclick = () => {
-  const name = document.getElementById('npName').value.trim()
-  if (!name) { toast('请填写剧名'); return }
-  const id = 'proj-' + Date.now()
-  state.projects.push({
-    id, isDemo: false, name,
-    genre: document.getElementById('npGenre').value.trim() || '剧情',
-    episodeCount: Math.max(1, Number(document.getElementById('npEp').value) || 15),
-    durationSeconds: Math.max(30, Number(document.getElementById('npDur').value) || 360),
-    episodes: [{ num: 1, title: '开篇', ring: '① You', status: 'pending', content: '1、地点，日，外\n动作描写。\n角色：台词。\n' }],
-    outline: [{ ep: 1, text: '开篇事件与冲突建立。' }],
-    cast: [], reviews: [], snapshotSha: '未冻结',
-  })
-  persistUserProjects()
-  state.activeProjId = id
-  state.activeEpNum = 1
-  state.view = 'script'
-  document.getElementById('newProjDlg').close()
-  toast('已创建新剧本项目')
-  refreshQc(); renderAll()
-}
-
-fetch('./sync-manifest.json').then((r) => (r.ok ? r.json() : null)).then((d) => {
-  state.syncManifest = d
-  if (d) document.getElementById('sbRight').textContent = `真源 v${d.sourceVersion} · ${d.bundleSha256.slice(0, 12)} · 零稿件上传`
-  if (state.view === 'delivery') renderCanvas()
-}).catch(() => {})
-
-if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
-  fetch('/api/health').then((r) => r.json()).then((d) => {
-    document.getElementById('connPill').textContent = d && d.ok ? '本地节点已连接' : '本地草稿'
-  }).catch(() => { document.getElementById('connPill').textContent = '本地草稿' })
-}
-
-refreshQc()
-renderAll()
+boot()
 </script>
 </body>
 </html>

@@ -102,28 +102,53 @@
     { id: 'freeze', name: '冻结归档', desc: 'DOCX、Markdown、SHA256 台账、投稿包与九档档案' },
   ])
 
+  function round1(n) { return Math.round(Number(n) * 10) / 10 }
+  function round2(n) { return Math.round(Number(n) * 100) / 100 }
+
   function computeVolume(episodeCount, durationSeconds) {
     const ep = Math.max(1, Math.floor(Number(episodeCount) || 15))
     const dur = Math.max(30, Number(durationSeconds) || 360)
-    const perEpisodeMinutes = Math.round((dur / 60) * 10) / 10
-    const totalMinutes = Math.round(((ep * dur) / 60) * 10) / 10
-    const scale = Math.round((dur / 180) * 100) / 100
-    const center = Math.max(3, Math.round(4 * scale))
-    const sceneCountRange = [Math.max(2, center - 1), center + 1]
-    const scriptTargetChars = Math.round(2000 * scale)
+    const perEpisodeMinutes = round1(dur / 60)
+    const totalMinutes = round1((ep * dur) / 60)
+    const scale = dur / 180
+    const scaleLabel = round2(scale)
+    const sceneTargetCount = Math.max(3, Math.round(4 * scale))
+    const sceneLo = Math.max(2, Math.min(sceneTargetCount, Math.max(3, Math.floor(3.5 * scale))))
+    const sceneHi = Math.max(sceneTargetCount, Math.ceil(4.5 * scale))
+    const sceneCountRange = [sceneLo, sceneHi]
+    const scriptTargetChars = Math.max(1000, Math.round(2000 * scale))
+    const scriptLoChars = Math.max(1000, Math.round(1800 * scale))
+    const scriptHiChars = Math.max(scriptTargetChars, Math.round(2300 * scale))
+    const perSceneTargetChars = Math.max(350, Math.round(scriptTargetChars / sceneTargetCount))
+    const outlineTargetChars = Math.max(350, Math.round(550 * scale))
+    const outlineBeatCount = Math.max(4, Math.round(4 * scale))
+    const arcPhaseCount = ep >= 12 ? Math.max(3, Math.min(6, Math.round(ep / 5))) : 0
+    const hookTailSeconds = Math.min(45, Math.max(20, Math.round(30 * Math.min(scale, 1.5))))
+    const suggestedMaxTokens = Math.max(16000, Math.ceil(16000 * Math.max(1, scale)))
     const aligned = totalMinutes >= 90 && totalMinutes <= 120
+    const alignment = aligned ? 'aligned' : (totalMinutes < 90 ? 'under' : 'over')
+    const recMin = Math.max(1, Math.ceil(5400 / dur))
+    const recMax = Math.max(recMin, Math.floor(7200 / dur))
     const hintText = aligned
       ? `全剧总时长 ${totalMinutes} 分钟，由 ${ep} 集与每集 ${perEpisodeMinutes} 分钟计算得出，落在 90 至 120 分钟参考档`
-      : `全剧总时长 ${totalMinutes} 分钟，由 ${ep} 集与每集 ${perEpisodeMinutes} 分钟计算得出，参考目标档为 90 至 120 分钟，仅作提示不拦稿`
+      : `全剧总时长 ${totalMinutes} 分钟，由 ${ep} 集与每集 ${perEpisodeMinutes} 分钟计算得出，参考建议 ${recMin} 至 ${recMax} 集，仅作提示不拦稿`
     return {
       episodeCount: ep,
       durationSeconds: dur,
       perEpisodeMinutes,
       totalMinutes,
-      scale,
+      scale: scaleLabel,
+      sceneTargetCount,
       sceneCountRange,
       scriptTargetChars,
-      alignment: aligned ? 'aligned' : 'hint',
+      scriptCharRange: [scriptLoChars, scriptHiChars],
+      perSceneTargetChars,
+      outlineTargetChars,
+      outlineBeatCount,
+      arcPhaseCount,
+      hookTailSeconds,
+      suggestedMaxTokens,
+      alignment,
       hintText,
     }
   }
