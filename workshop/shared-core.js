@@ -151,8 +151,8 @@
         sceneCount++
         continue
       }
-      const dm = t.match(/^([^\s#：“”「」"'（(]{1,6}(?:[（(][^）)]{1,10}[）)])?)\s*[：:]\s*[“"「『](.+)[”"」』]\s*$/)
-      if (dm) {
+      const dm = t.match(/^([^\s#：“”「」"'（(，,。；;]{1,8}(?:[（(][^）)]{1,10}[）)])?)\s*[：:]\s*(.+)$/)
+      if (dm && !/^【/.test(t) && !/^\d{1,2}:\d{2}/.test(t)) {
         out.push(`${dm[1].trim()}：${dm[2].replace(/^[“"「『]+|[”"」』]+$/g, '').trim()}`)
         dialogueCount++
         continue
