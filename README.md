@@ -1,6 +1,13 @@
-# DSH Director Canvas — White-Model 3D Director Desk (Web)
+# microdrama · Director Desk (Web)
 
-**Live demo:** https://canvas3d-whitebox.jiuyuechuwuhao.cloud/
+**Live suite:**
+- Portal: https://microdrama.jiuyuechuwuhao.cloud/portal/
+- Workshop: https://microdrama.jiuyuechuwuhao.cloud/workshop/
+- Director: https://microdrama.jiuyuechuwuhao.cloud/director/
+- Assets (placeholder): https://microdrama.jiuyuechuwuhao.cloud/assets/
+- Editor (placeholder): https://microdrama.jiuyuechuwuhao.cloud/editor/
+
+Legacy domain `canvas3d-whitebox.jiuyuechuwuhao.cloud` is retained only for redirection to `/director/`.
 
 A browser-based 3D director desk for film and short-drama previsualization.
 Instead of generating video directly from a prompt, it turns a shot into an
