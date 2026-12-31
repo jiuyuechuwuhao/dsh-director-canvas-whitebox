@@ -306,6 +306,7 @@ let state = {
   activeArchive: '00',
   archiveQuery: '',
   reviewSeat: '全部',
+  execMode: 'serial',
   syncManifest: null,
   lastQc: null,
   lastSha: '',
@@ -401,7 +402,11 @@ function renderBinder() {
       `).join('') : '<div style="font-size:12px;color:var(--muted);padding:4px 8px">暂无规范场头</div>'}
     </div>
     <div class="pane-sec" style="border:none">
-      <div class="pane-title"><span>项目概况</span>${p.isDemo ? '<span class="demo-badge">演示</span>' : ''}</div>
+      <div class="pane-title"><span>运行模式</span>${p.isDemo ? '<span class="demo-badge">演示</span>' : ''}</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:8px">
+        ${C.EXECUTION_MODES.map((m) => `<button class="btn sm ${state.execMode === m.id ? 'primary' : ''}" style="justify-content:center;padding:0 4px" onclick="state.execMode='${m.id}';renderBinder()">${m.label.slice(0,2)}</button>`).join('')}
+      </div>
+      <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px">${(C.EXECUTION_MODES.find((m) => m.id === state.execMode) || C.EXECUTION_MODES[0]).desc}</div>
       <div class="kv-row"><span>体量</span><span style="font-family:var(--mono)">${p.episodeCount}×${p.durationSeconds}s</span></div>
       <div class="kv-row"><span>审稿意见</span><span style="font-family:var(--mono)">${(p.reviews || []).length}</span></div>
     </div>

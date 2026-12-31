@@ -2,7 +2,7 @@
   "suite": "microdrama",
   "domain": "https://microdrama.jiuyuechuwuhao.cloud",
   "sourceVersion": "1.1.0",
-  "bundleSha256": "53ec212a648ffc2b54ed92a20810bcc7fc2ac3c3a5b51f5530e0c07f2380915d",
+  "bundleSha256": "922643ef08f84e59a30e7559f0ef2af77752eaa4f47574dfafbbf073819dfcae",
   "routes": [
     "/portal/",
     "/workshop/",
@@ -51,8 +51,8 @@
   "sources": [
     {
       "name": "SKILL.md",
-      "bytes": 14219,
-      "sha256": "6e3d959d48d898c97d18eae1b7cff59616b0da19a2ccac4d30c6568cbb9a8313"
+      "bytes": 15231,
+      "sha256": "10db54e41e826476b15a26af496c6c2a6e8ae4f5431030e4403f67ed4d7b15e7"
     },
     {
       "name": "screenplay-formatter.cjs",
@@ -70,5 +70,5 @@
       "sha256": "3e8f574c81e604c46fb27c96fbcba2833aabfc52eaecbb07f957d7e3067ee4c2"
     }
   ],
-  "generatedAt": "2026-12-31T02:14:08.814Z"
+  "generatedAt": "2026-12-31T02:16:09.115Z"
 }

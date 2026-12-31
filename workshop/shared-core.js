@@ -19,40 +19,58 @@
     return STATUS_DICT[status] || STATUS_DICT.unknown
   }
 
+  const EXECUTION_MODES = Object.freeze([
+    { id: 'serial', label: '串行全链', desc: '1→2→3→4→5→6 自动衔接上游产物' },
+    { id: 'parallel', label: '并行协同', desc: '具备输入的互不冲突环节或分集同步推进' },
+    { id: 'standalone', label: '独立单跑', desc: '任意单一环节自带输入单独产出并标记来源' },
+  ])
+
   const STAGES = Object.freeze([
     {
       id: 'stage-1', num: 1, name: '人物故事大纲', short: '大纲与小传',
+      canRunStandalone: true,
+      parallelWith: ['stage-2'],
       input: '项目身份、集数、单集时长、可选赛事约束与文化锚表',
       output: '故事梗概、无对白层分集大纲、三维人物小传与体量配平表',
       gates: ['无冒号对白', '无变相转述动词', '无内部时戳', '中文全角双引号双层合规'],
     },
     {
       id: 'stage-2', num: 2, name: '八环叙事结构', short: '八环结构',
-      input: '环节一全部正式产物',
+      canRunStandalone: true,
+      parallelWith: ['stage-1', 'stage-3'],
+      input: '环节一全部正式产物或自带分集梗概',
       output: '八环叙事结构表、分集映射、三卡点与核心数值设定表',
       gates: ['单集边界清晰', '集标题全剧唯一', '每 10 集阶段推进', '类别准入核验'],
     },
     {
       id: 'stage-3', num: 3, name: '细节旅行设计', short: '细节旅行',
-      input: '环节二八环结构表',
+      canRunStandalone: true,
+      parallelWith: ['stage-2', 'stage-4'],
+      input: '环节二八环结构表或自带剧情大纲',
       output: '细节旅行设计表、伏笔回收配对与逐站状态闭合链',
       gates: ['流转四式', '归宿二式', '唯一器型持有人', '损坏修复必呈现'],
     },
     {
       id: 'stage-4', num: 4, name: '爽感神经机制', short: '爽感机制',
-      input: '环节三细节旅行表与环节二八环表',
+      canRunStandalone: true,
+      parallelWith: ['stage-3', 'stage-5'],
+      input: '环节三细节旅行表与环节二八环表或自带分集表',
       output: '副本 A 宏观机制表与单集层三件套',
       gates: ['单调场次窗口', '末场钩子保护', '账本种子续跑', '单集隔离留痕'],
     },
     {
       id: 'stage-5', num: 5, name: '单集工作流程', short: '单集剧本',
-      input: '环节四产物与蓝图门禁',
+      canRunStandalone: true,
+      parallelWith: ['stage-4', 'stage-6'],
+      input: '环节四产物或自带单集细纲与蓝图',
       output: '逐集正式文学剧本、校准版附件、工作记录与体检报告',
       gates: ['一句话一画面描写体', '四部分场头日夜两档', '独行三角清零', '五账一致'],
     },
     {
       id: 'stage-6', num: 6, name: '整合与交付', short: '整合交付',
-      input: '五环节正式剧本、赛事材料卡与作者信息状态',
+      canRunStandalone: true,
+      parallelWith: ['stage-5'],
+      input: '五环节正式剧本或自带完整剧本源件与赛事材料卡',
       output: '审稿闭环记录、DOCX 投稿包、指纹台账、归档副本与九档档案',
       gates: ['八席基线 1.4.1', 'Markdown 单一真源', '内部口径零残留', '冻结与归档分离'],
     },
@@ -187,6 +205,7 @@
   const core = {
     STATUS_DICT,
     getStatusMeta,
+    EXECUTION_MODES,
     STAGES,
     ARCHIVE_DOCS,
     REVIEW_SEATS,
